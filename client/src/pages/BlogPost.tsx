@@ -47,7 +47,7 @@ export default function BlogPost() {
               <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
-              <span className="font-serif text-xl font-semibold text-foreground">Dr. Consulta</span>
+              <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
             </Link>
           </div>
         </nav>
@@ -78,7 +78,7 @@ export default function BlogPost() {
               <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
-              <span className="font-serif text-xl font-semibold text-foreground">Dr. Consulta</span>
+              <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
             </Link>
           </div>
         </nav>
@@ -111,7 +111,7 @@ export default function BlogPost() {
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Consulta</span>
+            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -235,11 +235,11 @@ export default function BlogPost() {
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-4 h-4 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold text-foreground">Dr. Consulta</span>
+              <span className="font-serif text-lg font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
             </div>
             
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Dr. Consulta. Todos os direitos reservados.
+              © {new Date().getFullYear()} Dr. Nathan L. G. Leão. Todos os direitos reservados.
             </p>
           </div>
         </div>

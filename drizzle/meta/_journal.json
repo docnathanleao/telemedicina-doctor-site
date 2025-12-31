@@ -15,6 +15,13 @@
       "when": 1767204250150,
       "tag": "0001_absent_typhoid_mary",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1767205681369,
+      "tag": "0002_deep_cammi",
+      "breakpoints": true
     }
   ]
 }

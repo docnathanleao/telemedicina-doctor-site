@@ -30,12 +30,17 @@ import {
   FileText,
   Clock,
   Stethoscope,
-  Home
+  Home,
+  Star,
+  HelpCircle,
+  Mail
 } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation, Link } from "wouter";
 import { DashboardLayoutSkeleton } from '@/components/DashboardLayoutSkeleton';
 import { Button } from "@/components/ui/button";
+
+const DOCTOR_NAME = "Dr. Nathan L. G. Leão";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/admin" },
@@ -43,6 +48,9 @@ const menuItems = [
   { icon: Users, label: "Pacientes", path: "/admin/pacientes" },
   { icon: FileText, label: "Blog", path: "/admin/blog" },
   { icon: Clock, label: "Disponibilidade", path: "/admin/disponibilidade" },
+  { icon: Star, label: "Avaliações", path: "/admin/avaliacoes" },
+  { icon: HelpCircle, label: "FAQ", path: "/admin/faq" },
+  { icon: Mail, label: "Lembretes", path: "/admin/lembretes" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "admin-sidebar-width";
@@ -223,7 +231,7 @@ function AdminLayoutContent({
                     <Stethoscope className="w-4 h-4 text-white" />
                   </div>
                   <span className="font-serif font-semibold tracking-tight truncate">
-                    Dr. Consulta
+                    {DOCTOR_NAME}
                   </span>
                 </div>
               ) : null}

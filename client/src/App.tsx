@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import Agendar from "./pages/Agendar";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Avaliar from "./pages/Avaliar";
 
 // Admin pages
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -18,6 +19,9 @@ import AdminConsultas from "./pages/admin/Consultas";
 import AdminPacientes from "./pages/admin/Pacientes";
 import AdminBlog from "./pages/admin/BlogAdmin";
 import AdminDisponibilidade from "./pages/admin/Disponibilidade";
+import AdminAvaliacoes from "./pages/admin/Avaliacoes";
+import AdminFaq from "./pages/admin/FaqAdmin";
+import AdminLembretes from "./pages/admin/Lembretes";
 
 function Router() {
   return (
@@ -27,6 +31,7 @@ function Router() {
       <Route path="/agendar" component={Agendar} />
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
+      <Route path="/avaliar/:appointmentId" component={Avaliar} />
       
       {/* Admin routes */}
       <Route path="/admin">
@@ -52,6 +57,21 @@ function Router() {
       <Route path="/admin/disponibilidade">
         <AdminLayout>
           <AdminDisponibilidade />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/avaliacoes">
+        <AdminLayout>
+          <AdminAvaliacoes />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/faq">
+        <AdminLayout>
+          <AdminFaq />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/lembretes">
+        <AdminLayout>
+          <AdminLembretes />
         </AdminLayout>
       </Route>
       

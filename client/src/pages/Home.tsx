@@ -11,13 +11,30 @@ import {
   ArrowRight,
   CheckCircle2,
   Stethoscope,
-  BookOpen
+  BookOpen,
+  Star,
+  ChevronDown,
+  MessageSquare,
+  HelpCircle
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const DOCTOR_NAME = "Dr. Nathan L. G. Leão";
 
 export default function Home() {
   const { data: posts } = trpc.blog.getPublished.useQuery();
+  const { data: faqs } = trpc.faq.getActive.useQuery();
+  const { data: reviews } = trpc.review.getApproved.useQuery();
+  const { data: reviewStats } = trpc.review.getStats.useQuery();
+  
   const recentPosts = posts?.slice(0, 3) || [];
+  const displayedReviews = reviews?.slice(0, 6) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -28,7 +45,7 @@ export default function Home() {
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Consulta</span>
+            <span className="font-serif text-xl font-semibold text-foreground">{DOCTOR_NAME}</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -41,6 +58,9 @@ export default function Home() {
             <Link href="/blog" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Blog
             </Link>
+            <a href="#faq" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              FAQ
+            </a>
           </div>
           
           <div className="flex items-center gap-3">
@@ -76,6 +96,23 @@ export default function Home() {
               Consultas médicas online com segurança, praticidade e o mesmo cuidado 
               de um atendimento presencial. Agende sua consulta em poucos minutos.
             </p>
+            
+            {/* Rating Badge */}
+            {reviewStats && reviewStats.approvedReviews > 0 && (
+              <div className="flex items-center justify-center gap-2 mb-8">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star 
+                      key={star} 
+                      className={`w-5 h-5 ${star <= Math.round(reviewStats.averageRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} 
+                    />
+                  ))}
+                </div>
+                <span className="text-sm text-muted-foreground">
+                  {reviewStats.averageRating.toFixed(1)} ({reviewStats.approvedReviews} avaliações)
+                </span>
+              </div>
+            )}
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/agendar">
@@ -195,9 +232,77 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Reviews Section */}
+      {displayedReviews.length > 0 && (
+        <section className="py-20 bg-secondary/30">
+          <div className="container">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+                <Star className="w-4 h-4" />
+                Avaliações dos Pacientes
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+                O que nossos pacientes dizem
+              </h2>
+              {reviewStats && reviewStats.approvedReviews > 0 && (
+                <div className="flex items-center justify-center gap-3">
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star 
+                        key={star} 
+                        className={`w-6 h-6 ${star <= Math.round(reviewStats.averageRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} 
+                      />
+                    ))}
+                  </div>
+                  <span className="text-lg font-semibold text-foreground">
+                    {reviewStats.averageRating.toFixed(1)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    baseado em {reviewStats.approvedReviews} avaliações
+                  </span>
+                </div>
+              )}
+            </div>
+            
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {displayedReviews.map((review) => (
+                <Card key={review.id} className="border-0 elegant-shadow bg-card">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-1 mb-4">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star 
+                          key={star} 
+                          className={`w-5 h-5 ${star <= review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} 
+                        />
+                      ))}
+                    </div>
+                    {review.comment && (
+                      <p className="text-muted-foreground mb-4 italic">
+                        "{review.comment}"
+                      </p>
+                    )}
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <MessageSquare className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">Paciente Verificado</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(review.createdAt).toLocaleDateString('pt-BR')}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Blog Preview */}
       {recentPosts.length > 0 && (
-        <section className="py-20 bg-secondary/30">
+        <section className="py-20">
           <div className="container">
             <div className="flex items-center justify-between mb-12">
               <div>
@@ -250,6 +355,87 @@ export default function Home() {
         </section>
       )}
 
+      {/* FAQ Section */}
+      <section id="faq" className="py-20 bg-secondary/30">
+        <div className="container">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+              <HelpCircle className="w-4 h-4" />
+              Perguntas Frequentes
+            </div>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Tire suas dúvidas
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Encontre respostas para as perguntas mais comuns sobre nosso serviço de telemedicina.
+            </p>
+          </div>
+          
+          <div className="max-w-3xl mx-auto">
+            {faqs && faqs.length > 0 ? (
+              <Accordion type="single" collapsible className="space-y-4">
+                {faqs.map((faq) => (
+                  <AccordionItem 
+                    key={faq.id} 
+                    value={`faq-${faq.id}`}
+                    className="border-0 elegant-shadow bg-card rounded-xl px-6 data-[state=open]:shadow-lg transition-all"
+                  >
+                    <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-5">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-5">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <Accordion type="single" collapsible className="space-y-4">
+                {[
+                  {
+                    question: "Como funciona a consulta por telemedicina?",
+                    answer: "A consulta por telemedicina funciona através de uma videochamada segura. Após agendar, você receberá um link para acessar a sala virtual no horário marcado. A consulta é realizada da mesma forma que uma consulta presencial, com anamnese, orientações e, se necessário, prescrição de medicamentos."
+                  },
+                  {
+                    question: "A consulta online tem a mesma validade de uma presencial?",
+                    answer: "Sim! A telemedicina é regulamentada pelo Conselho Federal de Medicina (CFM) e as consultas online têm a mesma validade legal que as presenciais. Receitas e atestados podem ser emitidos digitalmente com assinatura eletrônica."
+                  },
+                  {
+                    question: "O que é o TCLE e por que preciso assinar?",
+                    answer: "O TCLE (Termo de Consentimento Livre e Esclarecido) é um documento obrigatório que garante que você está ciente e concorda com a realização da consulta por telemedicina. É uma exigência legal para sua proteção e do profissional de saúde."
+                  },
+                  {
+                    question: "Como recebo o link da consulta?",
+                    answer: "Após confirmar o agendamento, você receberá o link da videochamada por WhatsApp e/ou e-mail. No dia da consulta, também enviaremos um lembrete com o link para acesso."
+                  },
+                  {
+                    question: "Posso enviar exames antes da consulta?",
+                    answer: "Sim! Você pode fazer upload de exames e documentos médicos durante o agendamento ou enviá-los posteriormente. Isso ajuda o médico a ter uma visão mais completa do seu caso."
+                  },
+                  {
+                    question: "Como faço para cancelar ou remarcar uma consulta?",
+                    answer: "Para cancelar ou remarcar sua consulta, entre em contato conosco com pelo menos 24 horas de antecedência. Você pode fazer isso através do WhatsApp ou e-mail informados na confirmação do agendamento."
+                  }
+                ].map((faq, index) => (
+                  <AccordionItem 
+                    key={index} 
+                    value={`faq-${index}`}
+                    className="border-0 elegant-shadow bg-card rounded-xl px-6 data-[state=open]:shadow-lg transition-all"
+                  >
+                    <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-5">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-5">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-20">
         <div className="container">
@@ -274,7 +460,7 @@ export default function Home() {
                 </Link>
               </div>
               
-              <div className="flex items-center justify-center gap-8 mt-8 text-white/80 text-sm">
+              <div className="flex items-center justify-center gap-8 mt-8 text-white/80 text-sm flex-wrap">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Atendimento humanizado</span>
@@ -301,17 +487,18 @@ export default function Home() {
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-4 h-4 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold text-foreground">Dr. Consulta</span>
+              <span className="font-serif text-lg font-semibold text-foreground">{DOCTOR_NAME}</span>
             </div>
             
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
               <Link href="/" className="hover:text-foreground transition-colors">Início</Link>
               <Link href="/agendar" className="hover:text-foreground transition-colors">Agendar</Link>
               <Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+              <a href="#faq" className="hover:text-foreground transition-colors">FAQ</a>
             </div>
             
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Dr. Consulta. Todos os direitos reservados.
+              © {new Date().getFullYear()} {DOCTOR_NAME}. Todos os direitos reservados.
             </p>
           </div>
         </div>

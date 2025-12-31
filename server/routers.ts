@@ -437,6 +437,154 @@ export const appRouter = router({
       return db.getAllSettings();
     }),
   }),
+
+  // FAQ routes
+  faq: router({
+    create: adminProcedure
+      .input(z.object({
+        question: z.string().min(1),
+        answer: z.string().min(1),
+        category: z.string().optional(),
+        order: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const id = await db.createFaq(input);
+        return { id };
+      }),
+    
+    getAll: adminProcedure.query(async () => {
+      return db.getAllFaqs();
+    }),
+    
+    getActive: publicProcedure.query(async () => {
+      return db.getActiveFaqs();
+    }),
+    
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        question: z.string().optional(),
+        answer: z.string().optional(),
+        category: z.string().optional(),
+        order: z.number().optional(),
+        isActive: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await db.updateFaq(id, data);
+        return { success: true };
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteFaq(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // Reviews routes
+  review: router({
+    create: publicProcedure
+      .input(z.object({
+        patientId: z.number(),
+        appointmentId: z.number(),
+        rating: z.number().min(1).max(5),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        // Check if review already exists for this appointment
+        const existing = await db.getReviewByAppointmentId(input.appointmentId);
+        if (existing) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Avaliação já enviada para esta consulta' });
+        }
+        
+        const id = await db.createReview(input);
+        
+        // Notify doctor about new review
+        await notifyOwner({
+          title: '⭐ Nova Avaliação Recebida',
+          content: `Um paciente deixou uma avaliação de ${input.rating} estrelas.\n\nComentário: ${input.comment || 'Sem comentário'}\n\nAcesse o painel para aprovar.`,
+        });
+        
+        return { id };
+      }),
+    
+    getApproved: publicProcedure.query(async () => {
+      return db.getApprovedReviews();
+    }),
+    
+    getAll: adminProcedure.query(async () => {
+      return db.getAllReviewsWithPatients();
+    }),
+    
+    getStats: publicProcedure.query(async () => {
+      return db.getReviewStats();
+    }),
+    
+    getByAppointment: publicProcedure
+      .input(z.object({ appointmentId: z.number() }))
+      .query(async ({ input }) => {
+        return db.getReviewByAppointmentId(input.appointmentId);
+      }),
+    
+    approve: adminProcedure
+      .input(z.object({ id: z.number(), isApproved: z.boolean() }))
+      .mutation(async ({ input }) => {
+        await db.updateReview(input.id, { isApproved: input.isApproved });
+        return { success: true };
+      }),
+    
+    togglePublic: adminProcedure
+      .input(z.object({ id: z.number(), isPublic: z.boolean() }))
+      .mutation(async ({ input }) => {
+        await db.updateReview(input.id, { isPublic: input.isPublic });
+        return { success: true };
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteReview(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // Email reminders routes
+  emailReminder: router({
+    sendReminder: adminProcedure
+      .input(z.object({ appointmentId: z.number() }))
+      .mutation(async ({ input }) => {
+        const appointmentData = await db.getAppointmentWithPatient(input.appointmentId);
+        if (!appointmentData) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Consulta não encontrada' });
+        }
+        
+        const { appointment, patient } = appointmentData;
+        
+        // Create reminder record
+        const reminderId = await db.createEmailReminder({
+          appointmentId: input.appointmentId,
+          reminderType: '24h',
+          status: 'sent',
+        });
+        
+        // Mark appointment as reminder sent
+        await db.updateAppointment(input.appointmentId, { reminderSent: true });
+        
+        return { success: true, reminderId };
+      }),
+    
+    getPending: adminProcedure.query(async () => {
+      return db.getAppointmentsNeedingReminder();
+    }),
+    
+    getByAppointment: adminProcedure
+      .input(z.object({ appointmentId: z.number() }))
+      .query(async ({ input }) => {
+        return db.getEmailRemindersByAppointmentId(input.appointmentId);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

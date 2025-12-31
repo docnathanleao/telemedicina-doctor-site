@@ -57,3 +57,9 @@
 - [x] Autenticação do médico (admin)
 - [x] Proteção de dados sensíveis
 - [x] Armazenamento seguro de documentos no S3
+
+## Novas Funcionalidades (Solicitadas)
+- [x] Seção de Perguntas Frequentes (FAQ) na página inicial
+- [x] Sistema de avaliações para pacientes deixarem feedback
+- [x] Lembretes automáticos por email antes das consultas
+- [x] Personalizar site com nome Dr. Nathan L. G. Leão

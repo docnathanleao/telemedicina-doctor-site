@@ -9,7 +9,10 @@ import {
   doctorAvailability, InsertDoctorAvailability,
   blockedDates, InsertBlockedDate,
   blogPosts, InsertBlogPost,
-  settings, InsertSetting
+  settings, InsertSetting,
+  faqs, InsertFaq,
+  reviews, InsertReview,
+  emailReminders, InsertEmailReminder
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -485,4 +488,197 @@ export async function getDashboardStats() {
     pendingAppointments: Number(pendingResult?.count || 0),
     todayAppointments: Number(todayResult?.count || 0)
   };
+}
+
+
+// ============ FAQ QUERIES ============
+export async function createFaq(faq: InsertFaq) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(faqs).values(faq);
+  return result[0].insertId;
+}
+
+export async function getAllFaqs() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(faqs).orderBy(asc(faqs.order), asc(faqs.id));
+}
+
+export async function getActiveFaqs() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(faqs)
+    .where(eq(faqs.isActive, true))
+    .orderBy(asc(faqs.order), asc(faqs.id));
+}
+
+export async function updateFaq(id: number, data: Partial<InsertFaq>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(faqs).set(data).where(eq(faqs.id, id));
+}
+
+export async function deleteFaq(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(faqs).where(eq(faqs.id, id));
+}
+
+// ============ REVIEWS QUERIES ============
+export async function createReview(review: InsertReview) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(reviews).values(review);
+  return result[0].insertId;
+}
+
+export async function getReviewById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(reviews).where(eq(reviews.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getReviewsByPatientId(patientId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(reviews)
+    .where(eq(reviews.patientId, patientId))
+    .orderBy(desc(reviews.createdAt));
+}
+
+export async function getReviewByAppointmentId(appointmentId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(reviews)
+    .where(eq(reviews.appointmentId, appointmentId))
+    .limit(1);
+  return result[0];
+}
+
+export async function getApprovedReviews() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(reviews)
+    .where(and(eq(reviews.isApproved, true), eq(reviews.isPublic, true)))
+    .orderBy(desc(reviews.createdAt));
+}
+
+export async function getAllReviews() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(reviews).orderBy(desc(reviews.createdAt));
+}
+
+export async function getAllReviewsWithPatients() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select({
+    review: reviews,
+    patient: patients
+  })
+  .from(reviews)
+  .innerJoin(patients, eq(reviews.patientId, patients.id))
+  .orderBy(desc(reviews.createdAt));
+}
+
+export async function updateReview(id: number, data: Partial<InsertReview>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(reviews).set(data).where(eq(reviews.id, id));
+}
+
+export async function deleteReview(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(reviews).where(eq(reviews.id, id));
+}
+
+export async function getReviewStats() {
+  const db = await getDb();
+  if (!db) return { totalReviews: 0, averageRating: 0, approvedReviews: 0 };
+  
+  const [totalResult] = await db.select({ count: sql<number>`count(*)` }).from(reviews);
+  const [approvedResult] = await db.select({ count: sql<number>`count(*)` }).from(reviews).where(eq(reviews.isApproved, true));
+  const [avgResult] = await db.select({ avg: sql<number>`AVG(${reviews.rating})` }).from(reviews).where(eq(reviews.isApproved, true));
+  
+  return {
+    totalReviews: Number(totalResult?.count || 0),
+    approvedReviews: Number(approvedResult?.count || 0),
+    averageRating: Number(avgResult?.avg || 0)
+  };
+}
+
+// ============ EMAIL REMINDERS QUERIES ============
+export async function createEmailReminder(reminder: InsertEmailReminder) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(emailReminders).values(reminder);
+  return result[0].insertId;
+}
+
+export async function getEmailRemindersByAppointmentId(appointmentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(emailReminders)
+    .where(eq(emailReminders.appointmentId, appointmentId))
+    .orderBy(desc(emailReminders.sentAt));
+}
+
+export async function updateEmailReminder(id: number, data: Partial<InsertEmailReminder>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(emailReminders).set(data).where(eq(emailReminders.id, id));
+}
+
+export async function getPendingReminders() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(emailReminders)
+    .where(eq(emailReminders.status, 'pending'))
+    .orderBy(asc(emailReminders.sentAt));
+}
+
+export async function getAppointmentsNeedingReminder() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  
+  // Get confirmed appointments for tomorrow that haven't received a 24h reminder
+  const appointmentsWithReminders = await db.select({
+    appointment: appointments,
+    patient: patients
+  })
+  .from(appointments)
+  .innerJoin(patients, eq(appointments.patientId, patients.id))
+  .where(and(
+    sql`DATE(${appointments.appointmentDate}) = ${tomorrowStr}`,
+    eq(appointments.status, 'confirmed'),
+    eq(appointments.reminderSent, false)
+  ));
+  
+  return appointmentsWithReminders;
 }
