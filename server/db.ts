@@ -1,11 +1,20 @@
-import { eq } from "drizzle-orm";
+import { eq, and, gte, lte, desc, asc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, 
+  patients, InsertPatient, Patient,
+  appointments, InsertAppointment, Appointment,
+  tcleDocuments, InsertTcleDocument,
+  medicalDocuments, InsertMedicalDocument,
+  doctorAvailability, InsertDoctorAvailability,
+  blockedDates, InsertBlockedDate,
+  blogPosts, InsertBlogPost,
+  settings, InsertSetting
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,6 +27,7 @@ export async function getDb() {
   return _db;
 }
 
+// ============ USER QUERIES ============
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
@@ -85,8 +95,394 @@ export async function getUserByOpenId(openId: string) {
   }
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ PATIENT QUERIES ============
+export async function createPatient(patient: InsertPatient) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(patients).values(patient);
+  return result[0].insertId;
+}
+
+export async function getPatientById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(patients).where(eq(patients.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getPatientByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(patients).where(eq(patients.email, email)).limit(1);
+  return result[0];
+}
+
+export async function getPatientByCpf(cpf: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(patients).where(eq(patients.cpf, cpf)).limit(1);
+  return result[0];
+}
+
+export async function getAllPatients() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(patients).orderBy(desc(patients.createdAt));
+}
+
+export async function updatePatient(id: number, data: Partial<InsertPatient>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(patients).set(data).where(eq(patients.id, id));
+}
+
+// ============ APPOINTMENT QUERIES ============
+export async function createAppointment(appointment: InsertAppointment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(appointments).values(appointment);
+  return result[0].insertId;
+}
+
+export async function getAppointmentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(appointments).where(eq(appointments.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getAppointmentsByPatientId(patientId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(appointments)
+    .where(eq(appointments.patientId, patientId))
+    .orderBy(desc(appointments.appointmentDate));
+}
+
+export async function getAppointmentsByDate(date: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(appointments)
+    .where(sql`DATE(${appointments.appointmentDate}) = ${date}`)
+    .orderBy(asc(appointments.appointmentTime));
+}
+
+export async function getAppointmentsByDateRange(startDate: string, endDate: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(appointments)
+    .where(sql`DATE(${appointments.appointmentDate}) >= ${startDate} AND DATE(${appointments.appointmentDate}) <= ${endDate}`)
+    .orderBy(asc(appointments.appointmentDate), asc(appointments.appointmentTime));
+}
+
+export async function getAllAppointments() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(appointments).orderBy(desc(appointments.appointmentDate), desc(appointments.appointmentTime));
+}
+
+export async function getUpcomingAppointments() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const today = new Date().toISOString().split('T')[0];
+  return db.select().from(appointments)
+    .where(sql`DATE(${appointments.appointmentDate}) >= ${today} AND ${appointments.status} = 'confirmed'`)
+    .orderBy(asc(appointments.appointmentDate), asc(appointments.appointmentTime));
+}
+
+export async function updateAppointment(id: number, data: Partial<InsertAppointment>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(appointments).set(data).where(eq(appointments.id, id));
+}
+
+export async function getAppointmentWithPatient(appointmentId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select({
+    appointment: appointments,
+    patient: patients
+  })
+  .from(appointments)
+  .innerJoin(patients, eq(appointments.patientId, patients.id))
+  .where(eq(appointments.id, appointmentId))
+  .limit(1);
+  
+  return result[0];
+}
+
+export async function getAllAppointmentsWithPatients() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select({
+    appointment: appointments,
+    patient: patients
+  })
+  .from(appointments)
+  .innerJoin(patients, eq(appointments.patientId, patients.id))
+  .orderBy(desc(appointments.appointmentDate), desc(appointments.appointmentTime));
+}
+
+// ============ TCLE QUERIES ============
+export async function createTcle(tcle: InsertTcleDocument) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(tcleDocuments).values(tcle);
+  return result[0].insertId;
+}
+
+export async function getTcleByAppointmentId(appointmentId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(tcleDocuments)
+    .where(eq(tcleDocuments.appointmentId, appointmentId))
+    .limit(1);
+  return result[0];
+}
+
+export async function getTclesByPatientId(patientId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(tcleDocuments)
+    .where(eq(tcleDocuments.patientId, patientId))
+    .orderBy(desc(tcleDocuments.signedAt));
+}
+
+// ============ MEDICAL DOCUMENTS QUERIES ============
+export async function createMedicalDocument(doc: InsertMedicalDocument) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(medicalDocuments).values(doc);
+  return result[0].insertId;
+}
+
+export async function getMedicalDocumentsByPatientId(patientId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(medicalDocuments)
+    .where(eq(medicalDocuments.patientId, patientId))
+    .orderBy(desc(medicalDocuments.createdAt));
+}
+
+export async function getMedicalDocumentsByAppointmentId(appointmentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(medicalDocuments)
+    .where(eq(medicalDocuments.appointmentId, appointmentId))
+    .orderBy(desc(medicalDocuments.createdAt));
+}
+
+export async function deleteMedicalDocument(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(medicalDocuments).where(eq(medicalDocuments.id, id));
+}
+
+// ============ DOCTOR AVAILABILITY QUERIES ============
+export async function createAvailability(availability: InsertDoctorAvailability) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(doctorAvailability).values(availability);
+  return result[0].insertId;
+}
+
+export async function getAvailabilityByDay(dayOfWeek: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(doctorAvailability)
+    .where(and(
+      eq(doctorAvailability.dayOfWeek, dayOfWeek),
+      eq(doctorAvailability.isActive, true)
+    ))
+    .orderBy(asc(doctorAvailability.startTime));
+}
+
+export async function getAllAvailability() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(doctorAvailability)
+    .orderBy(asc(doctorAvailability.dayOfWeek), asc(doctorAvailability.startTime));
+}
+
+export async function updateAvailability(id: number, data: Partial<InsertDoctorAvailability>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(doctorAvailability).set(data).where(eq(doctorAvailability.id, id));
+}
+
+export async function deleteAvailability(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(doctorAvailability).where(eq(doctorAvailability.id, id));
+}
+
+// ============ BLOCKED DATES QUERIES ============
+export async function createBlockedDate(blocked: InsertBlockedDate) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(blockedDates).values(blocked);
+  return result[0].insertId;
+}
+
+export async function getBlockedDatesByRange(startDate: string, endDate: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(blockedDates)
+    .where(sql`DATE(${blockedDates.blockedDate}) >= ${startDate} AND DATE(${blockedDates.blockedDate}) <= ${endDate}`)
+    .orderBy(asc(blockedDates.blockedDate));
+}
+
+export async function getAllBlockedDates() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(blockedDates).orderBy(asc(blockedDates.blockedDate));
+}
+
+export async function deleteBlockedDate(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(blockedDates).where(eq(blockedDates.id, id));
+}
+
+// ============ BLOG POSTS QUERIES ============
+export async function createBlogPost(post: InsertBlogPost) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(blogPosts).values(post);
+  return result[0].insertId;
+}
+
+export async function getBlogPostById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getBlogPostBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function getPublishedBlogPosts() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(blogPosts)
+    .where(eq(blogPosts.status, 'published'))
+    .orderBy(desc(blogPosts.publishedAt));
+}
+
+export async function getAllBlogPosts() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(blogPosts).orderBy(desc(blogPosts.createdAt));
+}
+
+export async function updateBlogPost(id: number, data: Partial<InsertBlogPost>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(blogPosts).set(data).where(eq(blogPosts.id, id));
+}
+
+export async function deleteBlogPost(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(blogPosts).where(eq(blogPosts.id, id));
+}
+
+export async function incrementBlogPostViews(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(blogPosts)
+    .set({ viewCount: sql`${blogPosts.viewCount} + 1` })
+    .where(eq(blogPosts.id, id));
+}
+
+// ============ SETTINGS QUERIES ============
+export async function getSetting(key: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
+  return result[0]?.value;
+}
+
+export async function setSetting(key: string, value: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(settings).values({ key, value })
+    .onDuplicateKeyUpdate({ set: { value } });
+}
+
+export async function getAllSettings() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(settings);
+}
+
+// ============ DASHBOARD STATS ============
+export async function getDashboardStats() {
+  const db = await getDb();
+  if (!db) return { totalPatients: 0, totalAppointments: 0, pendingAppointments: 0, todayAppointments: 0 };
+  
+  const today = new Date().toISOString().split('T')[0];
+  
+  const [patientsResult] = await db.select({ count: sql<number>`count(*)` }).from(patients);
+  const [appointmentsResult] = await db.select({ count: sql<number>`count(*)` }).from(appointments);
+  const [pendingResult] = await db.select({ count: sql<number>`count(*)` }).from(appointments).where(eq(appointments.status, 'pending'));
+  const [todayResult] = await db.select({ count: sql<number>`count(*)` }).from(appointments).where(sql`DATE(${appointments.appointmentDate}) = ${today}`);
+  
+  return {
+    totalPatients: Number(patientsResult?.count || 0),
+    totalAppointments: Number(appointmentsResult?.count || 0),
+    pendingAppointments: Number(pendingResult?.count || 0),
+    todayAppointments: Number(todayResult?.count || 0)
+  };
+}
