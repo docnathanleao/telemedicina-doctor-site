@@ -118,8 +118,8 @@ export default function Avaliacoes() {
           <Card className="border-0 elegant-shadow">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-blue-600" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Aprovadas</p>
@@ -164,7 +164,7 @@ export default function Avaliacoes() {
                           <span className="text-sm font-medium">{review.rating}/5</span>
                           
                           {review.isApproved ? (
-                            <Badge variant="default" className="bg-green-100 text-green-700 hover:bg-green-100">
+                            <Badge variant="default" className="bg-blue-100 text-blue-700 hover:bg-blue-100">
                               Aprovada
                             </Badge>
                           ) : (
@@ -201,7 +201,7 @@ export default function Avaliacoes() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                             onClick={() => approveMutation.mutate({ id: review.id, isApproved: true })}
                             disabled={approveMutation.isPending}
                           >

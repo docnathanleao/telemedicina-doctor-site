@@ -94,7 +94,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Total de Consultas
             </CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-green-500" />
+            <CheckCircle2 className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -140,7 +140,7 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-2">
                       <span className={`text-xs px-2 py-1 rounded-full ${
                         appointment.status === 'confirmed' 
-                          ? 'bg-green-100 text-green-700'
+                          ? 'bg-blue-100 text-blue-700'
                           : appointment.status === 'pending'
                           ? 'bg-yellow-100 text-yellow-700'
                           : 'bg-gray-100 text-gray-700'
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full ${
                       appointment.status === 'confirmed' 
-                        ? 'bg-green-100 text-green-700'
+                        ? 'bg-blue-100 text-blue-700'
                         : 'bg-yellow-100 text-yellow-700'
                     }`}>
                       {appointment.status === 'confirmed' ? 'Confirmada' : 'Pendente'}

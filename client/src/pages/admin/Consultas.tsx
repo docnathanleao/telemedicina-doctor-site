@@ -90,7 +90,7 @@ export default function AdminConsultas() {
   const getStatusBadge = (status: string) => {
     const styles = {
       pending: 'bg-yellow-100 text-yellow-700',
-      confirmed: 'bg-green-100 text-green-700',
+      confirmed: 'bg-blue-100 text-blue-700',
       completed: 'bg-blue-100 text-blue-700',
       cancelled: 'bg-red-100 text-red-700',
     };
@@ -207,7 +207,7 @@ export default function AdminConsultas() {
                       <TableCell>{getStatusBadge(appointment.status)}</TableCell>
                       <TableCell>
                         {appointment.whatsappSent ? (
-                          <span className="text-xs text-green-600 flex items-center gap-1">
+                          <span className="text-xs text-blue-600 flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" />
                             Enviado
                           </span>
@@ -232,7 +232,7 @@ export default function AdminConsultas() {
                                 onClick={() => handleSendWhatsApp(appointment, patient)}
                                 title="Enviar WhatsApp"
                               >
-                                <MessageCircle className="w-4 h-4 text-green-600" />
+                                <MessageCircle className="w-4 h-4 text-blue-600" />
                               </Button>
                               {appointment.meetingLink && (
                                 <a href={appointment.meetingLink} target="_blank" rel="noopener noreferrer">
@@ -250,7 +250,7 @@ export default function AdminConsultas() {
                               onClick={() => updateStatus.mutate({ id: appointment.id, status: 'confirmed' })}
                               title="Confirmar"
                             >
-                              <CheckCircle2 className="w-4 h-4 text-green-600" />
+                              <CheckCircle2 className="w-4 h-4 text-blue-600" />
                             </Button>
                           )}
                           {(appointment.status === 'pending' || appointment.status === 'confirmed') && (

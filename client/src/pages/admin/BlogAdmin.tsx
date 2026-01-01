@@ -247,7 +247,7 @@ export default function AdminBlog() {
                       <TableCell>
                         <span className={`text-xs px-2 py-1 rounded-full ${
                           post.status === 'published' 
-                            ? 'bg-green-100 text-green-700'
+                            ? 'bg-blue-100 text-blue-700'
                             : 'bg-yellow-100 text-yellow-700'
                         }`}>
                           {post.status === 'published' ? 'Publicado' : 'Rascunho'}

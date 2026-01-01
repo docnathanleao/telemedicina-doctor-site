@@ -123,8 +123,8 @@ export default function Avaliar() {
         
         <div className="container py-20">
           <div className="max-w-lg mx-auto text-center">
-            <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-10 h-10 text-green-600" />
+            <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="w-10 h-10 text-blue-600" />
             </div>
             <h1 className="text-2xl font-serif font-bold text-foreground mb-4">
               Obrigado pela sua avaliação!

@@ -146,7 +146,7 @@ export default function Lembretes() {
                       
                       <div className="flex items-center gap-3">
                         {appointment.reminderSent ? (
-                          <Badge variant="default" className="bg-green-100 text-green-700">
+                          <Badge variant="default" className="bg-blue-100 text-blue-700">
                             <CheckCircle2 className="w-3 h-3 mr-1" />
                             Enviado
                           </Badge>
@@ -168,7 +168,7 @@ export default function Lembretes() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                <CheckCircle2 className="w-12 h-12 text-blue-500 mx-auto mb-4" />
                 <h3 className="font-medium text-foreground mb-2">Tudo em dia!</h3>
                 <p className="text-muted-foreground">
                   Não há consultas pendentes de lembrete para amanhã.
