@@ -24,11 +24,14 @@ export type InsertUser = typeof users.$inferInsert;
 export const patients = mysqlTable("patients", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
-  email: varchar("email", { length: 320 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
   phone: varchar("phone", { length: 20 }).notNull(),
   cpf: varchar("cpf", { length: 14 }).notNull(),
   birthDate: date("birthDate"),
   address: text("address"),
+  passwordHash: varchar("passwordHash", { length: 255 }),
+  isPasswordSet: boolean("isPasswordSet").default(false).notNull(),
+  lastLogin: timestamp("lastLogin"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

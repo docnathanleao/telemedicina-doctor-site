@@ -148,6 +148,28 @@ export async function updatePatient(id: number, data: Partial<InsertPatient>) {
   await db.update(patients).set(data).where(eq(patients.id, id));
 }
 
+export async function updatePatientPassword(patientId: number, passwordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(patients)
+    .set({ 
+      passwordHash, 
+      isPasswordSet: true,
+      lastLogin: new Date()
+    })
+    .where(eq(patients.id, patientId));
+}
+
+export async function updatePatientLastLogin(patientId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(patients)
+    .set({ lastLogin: new Date() })
+    .where(eq(patients.id, patientId));
+}
+
 // ============ APPOINTMENT QUERIES ============
 export async function createAppointment(appointment: InsertAppointment) {
   const db = await getDb();
@@ -681,4 +703,14 @@ export async function getAppointmentsNeedingReminder() {
   ));
   
   return appointmentsWithReminders;
+}
+
+
+// ============ PATIENT AUTH QUERIES ============
+export async function createPatientWithEmail(patientData: Omit<InsertPatient, 'id' | 'createdAt' | 'updatedAt'>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(patients).values(patientData);
+  return result[0].insertId;
 }

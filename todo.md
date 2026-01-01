@@ -63,3 +63,14 @@
 - [x] Sistema de avaliações para pacientes deixarem feedback
 - [x] Lembretes automáticos por email antes das consultas
 - [x] Personalizar site com nome Dr. Nathan L. G. Leão
+
+
+## Refatoração de Autenticação (Novo Fluxo)
+- [x] Atualizar schema para adicionar tabela de senhas de pacientes
+- [x] Refatorar agendamento para criar conta automaticamente com email
+- [x] Gerar senhas aleatórias para pacientes
+- [x] Implementar página de login do paciente
+- [x] Criar página de atendimento do paciente com consultas
+- [x] Criar página de arquivos/documentos do paciente
+- [ ] Implementar envio de senha via WhatsApp
+- [ ] Testar fluxo completo de agendamento até acesso

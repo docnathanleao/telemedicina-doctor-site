@@ -22,6 +22,8 @@ import AdminDisponibilidade from "./pages/admin/Disponibilidade";
 import AdminAvaliacoes from "./pages/admin/Avaliacoes";
 import AdminFaq from "./pages/admin/FaqAdmin";
 import AdminLembretes from "./pages/admin/Lembretes";
+import PatientLogin from "./pages/PatientLogin";
+import PatientDashboard from "./pages/PatientDashboard";
 
 function Router() {
   return (
@@ -74,6 +76,10 @@ function Router() {
           <AdminLembretes />
         </AdminLayout>
       </Route>
+      
+      {/* Patient Routes */}
+      <Route path="/patient/login" component={PatientLogin} />
+      <Route path="/patient/dashboard" component={PatientDashboard} />
       
       {/* 404 */}
       <Route path="/404" component={NotFound} />

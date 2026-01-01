@@ -8,6 +8,7 @@ import { nanoid } from "nanoid";
 import * as db from "./db";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
+import { createHash } from "crypto";
 
 // Admin procedure - only allows admin users
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -52,6 +53,12 @@ export const appRouter = router({
           birthDate: input.birthDate ? new Date(input.birthDate) : undefined,
         });
         return { id, existing: false };
+      }),
+    
+    getByEmail: publicProcedure
+      .input(z.object({ email: z.string().email() }))
+      .query(async ({ input }) => {
+        return db.getPatientByEmail(input.email);
       }),
     
     getByCpf: publicProcedure
@@ -585,6 +592,60 @@ export const appRouter = router({
         return db.getEmailRemindersByAppointmentId(input.appointmentId);
       }),
   }),
+
+  // Patient authentication routes
+  patientAuth: router({
+    login: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+      }))
+      .mutation(async ({ input }) => {
+        const patient = await db.getPatientByEmail(input.email);
+        if (!patient || !patient.passwordHash) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Email ou senha inválidos' });
+        }
+        
+        const passwordHash = hashPassword(input.password);
+        if (passwordHash !== patient.passwordHash) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Email ou senha inválidos' });
+        }
+        
+        await db.updatePatientLastLogin(patient.id);
+        
+        return { 
+          success: true, 
+          patient: {
+            id: patient.id,
+            name: patient.name,
+            email: patient.email,
+            phone: patient.phone,
+          }
+        };
+      }),
+    
+    setPassword: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+      }))
+      .mutation(async ({ input }) => {
+        const patient = await db.getPatientByEmail(input.email);
+        if (!patient) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Paciente não encontrado' });
+        }
+        
+        const passwordHash = hashPassword(input.password);
+        await db.updatePatientPassword(patient.id, passwordHash);
+        
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
+
+// Helper function
+function hashPassword(password: string): string {
+  return createHash('sha256').update(password).digest('hex');
+}
