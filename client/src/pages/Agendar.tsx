@@ -67,9 +67,7 @@ export default function Agendar() {
     name: '',
     email: '',
     phone: '',
-    cpf: '',
     birthDate: '',
-    address: '',
     notes: ''
   });
 
@@ -219,26 +217,12 @@ export default function Agendar() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const formatCPF = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
-    return numbers
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d{1,2})/, '$1-$2')
-      .replace(/(-\d{2})\d+?$/, '$1');
-  };
-
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, '');
     return numbers
       .replace(/(\d{2})(\d)/, '($1) $2')
       .replace(/(\d{5})(\d)/, '$1-$2')
       .replace(/(-\d{4})\d+?$/, '$1');
-  };
-
-  const handleCPFChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatCPF(e.target.value);
-    setFormData(prev => ({ ...prev, cpf: formatted }));
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -248,7 +232,7 @@ export default function Agendar() {
 
   // Step handlers
   const handleDadosSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.cpf) {
+    if (!formData.name || !formData.email || !formData.phone) {
       toast.error('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
@@ -258,9 +242,7 @@ export default function Agendar() {
         name: formData.name,
         email: formData.email,
         phone: formData.phone.replace(/\D/g, ''),
-        cpf: formData.cpf.replace(/\D/g, ''),
         birthDate: formData.birthDate || undefined,
-        address: formData.address || undefined,
       });
       
       setPatientId(result.id);
@@ -406,17 +388,6 @@ export default function Agendar() {
                       placeholder="Seu nome completo"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cpf">CPF *</Label>
-                    <Input
-                      id="cpf"
-                      name="cpf"
-                      value={formData.cpf}
-                      onChange={handleCPFChange}
-                      placeholder="000.000.000-00"
-                      maxLength={14}
-                    />
-                  </div>
                 </div>
                 
                 <div className="grid md:grid-cols-2 gap-4">
@@ -453,16 +424,6 @@ export default function Agendar() {
                       type="date"
                       value={formData.birthDate}
                       onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Endereço</Label>
-                    <Input
-                      id="address"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      placeholder="Cidade, Estado"
                     />
                   </div>
                 </div>

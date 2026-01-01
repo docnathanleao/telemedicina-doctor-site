@@ -6,7 +6,7 @@
 - [x] Criar estrutura de navegação e layout
 
 ## Sistema de Agendamento
-- [x] Formulário de dados do paciente (nome, email, telefone, CPF)
+- [x] Formulário de dados do paciente (nome, email, telefone)
 - [x] Seleção de data e horário disponível
 - [x] Integração com calendário de disponibilidade do médico
 - [x] Validação de horários já ocupados

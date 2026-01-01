@@ -37,13 +37,11 @@ export const appRouter = router({
         name: z.string().min(2),
         email: z.string().email(),
         phone: z.string().min(10),
-        cpf: z.string().min(11),
         birthDate: z.string().optional(),
-        address: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        // Check if patient already exists by CPF
-        const existingPatient = await db.getPatientByCpf(input.cpf);
+        // Check if patient already exists by email
+        const existingPatient = await db.getPatientByEmail(input.email);
         if (existingPatient) {
           return { id: existingPatient.id, existing: true };
         }
@@ -59,12 +57,6 @@ export const appRouter = router({
       .input(z.object({ email: z.string().email() }))
       .query(async ({ input }) => {
         return db.getPatientByEmail(input.email);
-      }),
-    
-    getByCpf: publicProcedure
-      .input(z.object({ cpf: z.string() }))
-      .query(async ({ input }) => {
-        return db.getPatientByCpf(input.cpf);
       }),
     
     getAll: adminProcedure.query(async () => {

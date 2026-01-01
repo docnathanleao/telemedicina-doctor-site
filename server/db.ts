@@ -126,14 +126,6 @@ export async function getPatientByEmail(email: string) {
   return result[0];
 }
 
-export async function getPatientByCpf(cpf: string) {
-  const db = await getDb();
-  if (!db) return undefined;
-  
-  const result = await db.select().from(patients).where(eq(patients.cpf, cpf)).limit(1);
-  return result[0];
-}
-
 export async function getAllPatients() {
   const db = await getDb();
   if (!db) return [];

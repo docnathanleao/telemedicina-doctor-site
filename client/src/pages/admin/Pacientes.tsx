@@ -52,7 +52,6 @@ export default function AdminPacientes() {
     const matchesSearch = !searchTerm || 
       patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.cpf.includes(searchTerm) ||
       patient.phone.includes(searchTerm);
     return matchesSearch;
   }) || [];
@@ -70,7 +69,7 @@ export default function AdminPacientes() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por nome, email, CPF ou telefone..."
+              placeholder="Buscar por nome, email ou telefone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
@@ -92,7 +91,6 @@ export default function AdminPacientes() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Paciente</TableHead>
-                    <TableHead>CPF</TableHead>
                     <TableHead>Telefone</TableHead>
                     <TableHead>Cadastrado em</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
@@ -114,7 +112,6 @@ export default function AdminPacientes() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{patient.cpf}</TableCell>
                       <TableCell>{patient.phone}</TableCell>
                       <TableCell>
                         {format(new Date(patient.createdAt), "dd/MM/yyyy", { locale: ptBR })}
@@ -163,10 +160,6 @@ export default function AdminPacientes() {
                     <p className="font-medium">{patientDetails.name}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">CPF</p>
-                    <p className="font-medium">{patientDetails.cpf}</p>
-                  </div>
-                  <div>
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
                       <Mail className="w-3 h-3" /> Email
                     </p>
@@ -188,14 +181,7 @@ export default function AdminPacientes() {
                       </p>
                     </div>
                   )}
-                  {patientDetails.address && (
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
-                        <MapPin className="w-3 h-3" /> Endereço
-                      </p>
-                      <p className="font-medium">{patientDetails.address}</p>
-                    </div>
-                  )}
+
                 </div>
               </div>
 

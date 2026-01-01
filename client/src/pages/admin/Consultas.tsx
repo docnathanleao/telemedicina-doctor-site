@@ -81,8 +81,7 @@ export default function AdminConsultas() {
   const filteredAppointments = appointments?.filter(({ appointment, patient }) => {
     const matchesSearch = !searchTerm || 
       patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.cpf.includes(searchTerm);
+      patient.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || appointment.status === statusFilter;
     return matchesSearch && matchesStatus;
   }) || [];
@@ -136,7 +135,7 @@ export default function AdminConsultas() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por nome, email ou CPF..."
+                placeholder="Buscar por nome ou email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -309,10 +308,7 @@ export default function AdminConsultas() {
                     <p className="text-sm text-muted-foreground">Nome</p>
                     <p className="font-medium">{appointmentDetails.patient.name}</p>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">CPF</p>
-                    <p className="font-medium">{appointmentDetails.patient.cpf}</p>
-                  </div>
+
                   <div>
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
                       <Mail className="w-3 h-3" /> Email
