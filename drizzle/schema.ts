@@ -38,7 +38,6 @@ export const patients = mysqlTable("patients", {
   phone: varchar("phone", { length: 20 }).notNull(),
   cpf: varchar("cpf", { length: 14 }),
   birthDate: date("birthDate"),
-  address: text("address"),
   passwordHash: varchar("passwordHash", { length: 255 }),
   isPasswordSet: boolean("isPasswordSet").default(false).notNull(),
   lastLogin: timestamp("lastLogin"),
