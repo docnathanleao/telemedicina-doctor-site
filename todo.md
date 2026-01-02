@@ -74,3 +74,12 @@
 - [x] Criar página de arquivos/documentos do paciente
 - [ ] Implementar envio de senha via WhatsApp
 - [ ] Testar fluxo completo de agendamento até acesso
+
+
+## Otimizações Solicitadas (Sprint 2)
+- [x] Remover campos de CPF e endereço do formulário de agendamento
+- [x] Remover obrigatoriedade de login pelo Manus OAuth
+- [x] Simplificar fluxo de autenticação para pacientes
+- [x] Otimizar todas as páginas para mobile
+- [x] Testar responsividade em diferentes tamanhos de tela
+- [ ] Fazer commit de todas as alterações

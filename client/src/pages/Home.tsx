@@ -39,13 +39,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
+        <div className="container flex items-center justify-between h-16 px-4">
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">{DOCTOR_NAME}</span>
+            <span className="font-serif font-semibold text-foreground hidden sm:block">{DOCTOR_NAME}</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -63,10 +63,11 @@ export default function Home() {
             </a>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link href="/agendar">
-              <Button className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
-                Agendar Consulta
+              <Button size="sm" className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
+                <span className="hidden sm:inline">Agendar Consulta</span>
+                <span className="sm:hidden">Agendar</span>
               </Button>
             </Link>
           </div>
@@ -74,7 +75,7 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 relative overflow-hidden">
+      <section className="pt-24 pb-16 sm:pt-32 sm:pb-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
         <div className="absolute top-20 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
@@ -86,13 +87,13 @@ export default function Home() {
               Telemedicina de Qualidade
             </div>
             
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-6xl font-serif font-bold text-foreground mb-6 leading-tight">
               Cuidado médico{" "}
               <span className="text-gradient">personalizado</span>
               {" "}no conforto da sua casa
             </h1>
             
-            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
               Consultas médicas online com segurança, praticidade e o mesmo cuidado 
               de um atendimento presencial. Agende sua consulta em poucos minutos.
             </p>

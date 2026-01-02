@@ -40,13 +40,13 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
+        <div className="container flex items-center justify-between h-16 px-4">
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
+            <span className="font-serif font-semibold text-foreground hidden sm:block">Dr. Nathan L. G. Leão</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -62,20 +62,21 @@ export default function Blog() {
           </div>
           
           <Link href="/agendar">
-            <Button className="gradient-primary text-white border-0 shadow-lg shadow-primary/25">
-              Agendar Consulta
+            <Button size="sm" className="gradient-primary text-white border-0 shadow-lg shadow-primary/25">
+              <span className="hidden sm:inline">Agendar Consulta</span>
+              <span className="sm:hidden">Agendar</span>
             </Button>
           </Link>
         </div>
       </nav>
 
       {/* Hero */}
-      <section className="pt-32 pb-12 px-4 relative overflow-hidden">
+      <section className="pt-24 pb-12 sm:pt-32 sm:pb-12 px-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
         
         <div className="container relative">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
               Blog de Saúde
             </h1>
             <p className="text-lg text-muted-foreground mb-8">

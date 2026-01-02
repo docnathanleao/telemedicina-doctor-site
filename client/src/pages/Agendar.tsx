@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,8 @@ import {
   User,
   FileSignature,
   CheckCircle2,
-  Loader2
+  Loader2,
+  Copy
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -67,9 +68,6 @@ export default function Agendar() {
     name: '',
     email: '',
     phone: '',
-    cpf: '',
-    birthDate: '',
-    address: '',
     notes: ''
   });
 
@@ -98,106 +96,71 @@ export default function Agendar() {
     if (dayAvailability.length === 0) return [];
     
     const slots: string[] = [];
-    const bookedTimes = dateAppointments?.map(a => a.appointmentTime) || [];
     
-    dayAvailability.forEach(slot => {
-      const [startHour, startMin] = slot.startTime.split(':').map(Number);
-      const [endHour, endMin] = slot.endTime.split(':').map(Number);
+    dayAvailability.forEach(av => {
+      const [startHour, startMin] = av.startTime.split(':').map(Number);
+      const [endHour, endMin] = av.endTime.split(':').map(Number);
       
-      let currentHour = startHour;
-      let currentMin = startMin;
+      let current = new Date(2000, 0, 1, startHour, startMin);
+      const end = new Date(2000, 0, 1, endHour, endMin);
       
-      while (currentHour < endHour || (currentHour === endHour && currentMin < endMin)) {
-        const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}:00`;
+      while (current < end) {
+        const timeStr = format(current, 'HH:mm');
         
-        if (!bookedTimes.includes(timeStr)) {
-          slots.push(`${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`);
+        // Check if slot is already booked
+        const isBooked = dateAppointments?.some(apt => apt.appointmentTime === `${timeStr}:00`);
+        
+        if (!isBooked) {
+          slots.push(timeStr);
         }
         
-        currentMin += 30;
-        if (currentMin >= 60) {
-          currentMin = 0;
-          currentHour++;
-        }
+        current = new Date(current.getTime() + 30 * 60000); // 30 min slots
       }
     });
     
     return slots;
   };
 
-  // Check if date is available
-  const isDateDisabled = (date: Date) => {
-    // Disable past dates
-    if (isBefore(date, startOfDay(new Date()))) return true;
-    
-    // Disable dates more than 30 days in the future
-    if (isBefore(addDays(new Date(), 30), date)) return true;
-    
-    // Check blocked dates
-    const dateStr = format(date, 'yyyy-MM-dd');
-    const isBlocked = blockedDates?.some(b => {
-      const blockedStr = format(new Date(b.blockedDate), 'yyyy-MM-dd');
-      return blockedStr === dateStr && b.isFullDay;
-    });
-    if (isBlocked) return true;
-    
-    // Check if day has availability
-    const dayOfWeek = date.getDay();
-    const hasAvailability = availability?.some(a => a.dayOfWeek === dayOfWeek && a.isActive);
-    
-    return !hasAvailability;
-  };
-
-  // Canvas signature handlers
-  useEffect(() => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-  }, [step]);
-
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     setIsDrawing(true);
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
     
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    
-    const rect = canvas.getBoundingClientRect();
-    const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
-    const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
     
     ctx.beginPath();
     ctx.moveTo(x, y);
   };
 
-  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!isDrawing) return;
     
     const canvas = canvasRef.current;
     if (!canvas) return;
     
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     
-    const rect = canvas.getBoundingClientRect();
-    const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
-    const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
-    
     ctx.lineTo(x, y);
+    ctx.strokeStyle = '#1e40af';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.stroke();
+    
     setHasSignature(true);
   };
 
-  const stopDrawing = () => {
+  const handleMouseUp = () => {
     setIsDrawing(false);
   };
 
@@ -219,26 +182,12 @@ export default function Agendar() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const formatCPF = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
-    return numbers
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d{1,2})/, '$1-$2')
-      .replace(/(-\d{2})\d+?$/, '$1');
-  };
-
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, '');
     return numbers
       .replace(/(\d{2})(\d)/, '($1) $2')
       .replace(/(\d{5})(\d)/, '$1-$2')
       .replace(/(-\d{4})\d+?$/, '$1');
-  };
-
-  const handleCPFChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatCPF(e.target.value);
-    setFormData(prev => ({ ...prev, cpf: formatted }));
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -248,7 +197,7 @@ export default function Agendar() {
 
   // Step handlers
   const handleDadosSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.cpf) {
+    if (!formData.name || !formData.email || !formData.phone) {
       toast.error('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
@@ -258,9 +207,9 @@ export default function Agendar() {
         name: formData.name,
         email: formData.email,
         phone: formData.phone.replace(/\D/g, ''),
-        cpf: formData.cpf.replace(/\D/g, ''),
-        birthDate: formData.birthDate || undefined,
-        address: formData.address || undefined,
+        cpf: '', // Removido
+        birthDate: undefined, // Removido
+        address: undefined, // Removido
       });
       
       setPatientId(result.id);
@@ -331,358 +280,350 @@ export default function Agendar() {
   const currentStepIndex = steps.findIndex(s => s.id === step);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-8">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
+        <div className="container flex items-center justify-between h-16 px-4">
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
+            <span className="font-serif font-semibold text-foreground hidden sm:block">Dr. Nathan L. G. Leão</span>
           </Link>
           
           <Link href="/">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar
+              <span className="hidden sm:inline">Voltar</span>
             </Button>
           </Link>
         </div>
       </nav>
 
-      <div className="pt-24 pb-12 px-4">
-        <div className="container max-w-4xl">
-          {/* Progress Steps */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              {steps.map((s, index) => (
-                <div key={s.id} className="flex items-center">
-                  <div className={`
-                    flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all
-                    ${index <= currentStepIndex 
-                      ? 'border-primary bg-primary text-white' 
-                      : 'border-muted-foreground/30 text-muted-foreground'}
-                  `}>
+      <div className="container px-4 py-8">
+        {/* Progress Steps */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between overflow-x-auto pb-4">
+            {steps.map((s, index) => {
+              const StepIcon = s.icon;
+              return (
+                <div key={s.id} className="flex items-center flex-shrink-0">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    index <= currentStepIndex 
+                      ? 'gradient-primary text-white' 
+                      : 'bg-muted text-muted-foreground'
+                  }`}>
                     {index < currentStepIndex ? (
                       <Check className="w-5 h-5" />
                     ) : (
-                      <s.icon className="w-5 h-5" />
+                      <StepIcon className="w-5 h-5" />
                     )}
                   </div>
-                  <span className={`ml-2 text-sm font-medium hidden sm:block ${
+                  <span className={`ml-2 text-xs sm:text-sm font-medium whitespace-nowrap ${
                     index <= currentStepIndex ? 'text-foreground' : 'text-muted-foreground'
                   }`}>
                     {s.label}
                   </span>
                   {index < steps.length - 1 && (
-                    <div className={`w-12 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
+                    <div className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 ${
                       index < currentStepIndex ? 'bg-primary' : 'bg-muted-foreground/30'
                     }`} />
                   )}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Step Content */}
-          {step === 'dados' && (
-            <Card className="border-0 elegant-shadow">
-              <CardHeader>
-                <CardTitle className="text-2xl font-serif">Seus Dados</CardTitle>
-                <CardDescription>
-                  Preencha suas informações para agendar a consulta
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nome Completo *</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Seu nome completo"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cpf">CPF *</Label>
-                    <Input
-                      id="cpf"
-                      name="cpf"
-                      value={formData.cpf}
-                      onChange={handleCPFChange}
-                      placeholder="000.000.000-00"
-                      maxLength={14}
-                    />
-                  </div>
-                </div>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">E-mail *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="seu@email.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Telefone (WhatsApp) *</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handlePhoneChange}
-                      placeholder="(00) 00000-0000"
-                      maxLength={15}
-                    />
-                  </div>
-                </div>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="birthDate">Data de Nascimento</Label>
-                    <Input
-                      id="birthDate"
-                      name="birthDate"
-                      type="date"
-                      value={formData.birthDate}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Endereço</Label>
-                    <Input
-                      id="address"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      placeholder="Cidade, Estado"
-                    />
-                  </div>
-                </div>
+        {/* Step Content */}
+        {step === 'dados' && (
+          <Card className="border-0 elegant-shadow">
+            <CardHeader>
+              <CardTitle className="text-2xl font-serif">Seus Dados</CardTitle>
+              <CardDescription>
+                Preencha suas informações para agendar a consulta
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Nome Completo *</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  placeholder="Seu nome completo"
+                  className="text-base"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="email">E-mail *</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="seu@email.com"
+                  className="text-base"
+                />
+              </div>
 
-                <div className="flex justify-end pt-4">
-                  <Button 
-                    onClick={handleDadosSubmit}
-                    disabled={createPatient.isPending}
-                    className="gradient-primary text-white border-0"
-                  >
-                    {createPatient.isPending ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : null}
-                    Continuar
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+              <div className="space-y-2">
+                <Label htmlFor="phone">Telefone (WhatsApp) *</Label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handlePhoneChange}
+                  placeholder="(00) 00000-0000"
+                  maxLength={15}
+                  className="text-base"
+                />
+              </div>
 
-          {step === 'horario' && (
-            <Card className="border-0 elegant-shadow">
-              <CardHeader>
-                <CardTitle className="text-2xl font-serif">Escolha o Horário</CardTitle>
-                <CardDescription>
-                  Selecione a data e horário mais conveniente para você
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div>
-                    <Label className="mb-4 block">Selecione a Data</Label>
-                    <Calendar
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={setSelectedDate}
-                      disabled={isDateDisabled}
-                      locale={ptBR}
-                      className="rounded-lg border"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label className="mb-4 block">Horários Disponíveis</Label>
-                    {selectedDate ? (
-                      availableSlots.length > 0 ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {availableSlots.map(time => (
-                            <Button
-                              key={time}
-                              variant={selectedTime === time ? "default" : "outline"}
-                              className={selectedTime === time ? "gradient-primary text-white border-0" : ""}
-                              onClick={() => setSelectedTime(time)}
-                            >
-                              <Clock className="w-4 h-4 mr-1" />
-                              {time}
-                            </Button>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-muted-foreground text-center py-8">
-                          Nenhum horário disponível para esta data.
-                        </p>
-                      )
-                    ) : (
-                      <p className="text-muted-foreground text-center py-8">
-                        Selecione uma data para ver os horários disponíveis.
-                      </p>
-                    )}
+              <div className="flex justify-end pt-4 gap-2">
+                <Button 
+                  variant="outline"
+                  onClick={() => setFormData({ name: '', email: '', phone: '', notes: '' })}
+                >
+                  Limpar
+                </Button>
+                <Button 
+                  onClick={handleDadosSubmit}
+                  disabled={createPatient.isPending}
+                  className="gradient-primary text-white border-0"
+                >
+                  {createPatient.isPending ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : null}
+                  Continuar
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {step === 'horario' && (
+          <Card className="border-0 elegant-shadow">
+            <CardHeader>
+              <CardTitle className="text-2xl font-serif">Escolha Data e Horário</CardTitle>
+              <CardDescription>
+                Selecione um horário disponível para sua consulta
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex justify-center">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  disabled={(date) => {
+                    const today = startOfDay(new Date());
+                    return isBefore(date, today) || 
+                           (blockedDates?.some(bd => format(new Date(bd.blockedDate), 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')) || false);
+                  }}
+                  className="w-full"
+                />
+              </div>
+
+              {selectedDate && availableSlots.length > 0 && (
+                <div className="space-y-3">
+                  <Label>Horários Disponíveis</Label>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {availableSlots.map((slot) => (
+                      <Button
+                        key={slot}
+                        variant={selectedTime === slot ? 'default' : 'outline'}
+                        onClick={() => setSelectedTime(slot)}
+                        className={selectedTime === slot ? 'gradient-primary text-white border-0' : ''}
+                        size="sm"
+                      >
+                        {slot}
+                      </Button>
+                    ))}
                   </div>
                 </div>
+              )}
 
-                <div className="mt-6">
-                  <Label htmlFor="notes">Observações (opcional)</Label>
-                  <Textarea
-                    id="notes"
-                    name="notes"
-                    value={formData.notes}
-                    onChange={handleInputChange}
-                    placeholder="Descreva brevemente o motivo da consulta..."
-                    className="mt-2"
+              {selectedDate && availableSlots.length === 0 && (
+                <div className="p-4 rounded-lg bg-orange-50 border border-orange-200">
+                  <p className="text-sm text-orange-700">
+                    Nenhum horário disponível para esta data. Escolha outro dia.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="notes">Observações (opcional)</Label>
+                <Textarea
+                  id="notes"
+                  name="notes"
+                  value={formData.notes}
+                  onChange={handleInputChange}
+                  placeholder="Descreva seus sintomas ou dúvidas..."
+                  className="min-h-24 text-base"
+                />
+              </div>
+
+              <div className="flex justify-between pt-4 gap-2">
+                <Button 
+                  variant="outline"
+                  onClick={() => setStep('dados')}
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Voltar
+                </Button>
+                <Button 
+                  onClick={handleHorarioSubmit}
+                  disabled={createAppointment.isPending || !selectedTime}
+                  className="gradient-primary text-white border-0"
+                >
+                  {createAppointment.isPending ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : null}
+                  Continuar
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {step === 'tcle' && (
+          <Card className="border-0 elegant-shadow">
+            <CardHeader>
+              <CardTitle className="text-2xl font-serif">Termo de Consentimento</CardTitle>
+              <CardDescription>
+                Leia e assine o TCLE para confirmar sua consulta
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="max-h-64 overflow-y-auto p-4 rounded-lg bg-muted/50 border border-border text-sm whitespace-pre-wrap">
+                {TCLE_TEXT}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Sua Assinatura *</Label>
+                <div className="border-2 border-dashed border-border rounded-lg overflow-hidden bg-white">
+                  <canvas
+                    ref={canvasRef}
+                    width={400}
+                    height={150}
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
+                    className="w-full cursor-crosshair bg-white touch-none"
+                    style={{ touchAction: 'none' }}
                   />
                 </div>
-
-                <div className="flex justify-between pt-6">
-                  <Button variant="outline" onClick={() => setStep('dados')}>
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Voltar
-                  </Button>
-                  <Button 
-                    onClick={handleHorarioSubmit}
-                    disabled={!selectedDate || !selectedTime || createAppointment.isPending}
-                    className="gradient-primary text-white border-0"
-                  >
-                    {createAppointment.isPending ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : null}
-                    Continuar
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {step === 'tcle' && (
-            <Card className="border-0 elegant-shadow">
-              <CardHeader>
-                <CardTitle className="text-2xl font-serif">Termo de Consentimento</CardTitle>
-                <CardDescription>
-                  Leia atentamente e assine o TCLE para confirmar sua consulta
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-muted/50 rounded-lg p-4 mb-6 max-h-64 overflow-y-auto">
-                  <pre className="whitespace-pre-wrap text-sm text-foreground font-sans">
-                    {TCLE_TEXT}
-                  </pre>
-                </div>
-
-                <div className="space-y-4">
-                  <Label>Assinatura Digital</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Use o mouse ou o dedo para assinar no campo abaixo
+                {!hasSignature && (
+                  <p className="text-xs text-muted-foreground">
+                    Clique e arraste para assinar
                   </p>
-                  
-                  <div className="border rounded-lg p-2 bg-white">
-                    <canvas
-                      ref={canvasRef}
-                      width={600}
-                      height={150}
-                      className="w-full border rounded cursor-crosshair touch-none"
-                      onMouseDown={startDrawing}
-                      onMouseMove={draw}
-                      onMouseUp={stopDrawing}
-                      onMouseLeave={stopDrawing}
-                      onTouchStart={startDrawing}
-                      onTouchMove={draw}
-                      onTouchEnd={stopDrawing}
-                    />
-                  </div>
-                  
-                  <Button variant="outline" size="sm" onClick={clearSignature}>
-                    Limpar Assinatura
-                  </Button>
-                </div>
+                )}
+              </div>
 
-                <div className="flex justify-between pt-6">
-                  <Button variant="outline" onClick={() => setStep('horario')}>
+              <div className="flex justify-between pt-4 gap-2">
+                <Button 
+                  variant="outline"
+                  onClick={clearSignature}
+                  disabled={!hasSignature}
+                >
+                  Limpar Assinatura
+                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline"
+                    onClick={() => setStep('horario')}
+                  >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Voltar
                   </Button>
                   <Button 
                     onClick={handleTcleSubmit}
-                    disabled={!hasSignature || createTcle.isPending}
+                    disabled={createTcle.isPending || !hasSignature}
                     className="gradient-primary text-white border-0"
                   >
                     {createTcle.isPending ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : null}
-                    Confirmar Agendamento
+                    Confirmar
                     <Check className="w-4 h-4 ml-2" />
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-          {step === 'confirmacao' && (
-            <Card className="border-0 elegant-shadow">
-              <CardContent className="pt-12 pb-8 text-center">
-                <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 className="w-10 h-10 text-white" />
+        {step === 'confirmacao' && (
+          <Card className="border-0 elegant-shadow">
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+                  <CheckCircle2 className="w-8 h-8 text-green-600" />
                 </div>
-                
-                <h2 className="text-3xl font-serif font-bold text-foreground mb-4">
-                  Consulta Agendada!
-                </h2>
-                
-                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                  Sua consulta foi agendada com sucesso. Você receberá uma confirmação 
-                  por WhatsApp com o link da videochamada no dia da consulta.
+              </div>
+              <CardTitle className="text-2xl font-serif">Consulta Agendada!</CardTitle>
+              <CardDescription>
+                Sua consulta foi confirmada com sucesso
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="p-4 rounded-lg bg-blue-50 border border-blue-200 space-y-3">
+                <p className="text-sm text-blue-900">
+                  <strong>✓ Confirmação enviada por WhatsApp</strong>
                 </p>
+                <p className="text-sm text-blue-700">
+                  Você receberá uma mensagem com sua senha de acesso e o link da videochamada.
+                </p>
+              </div>
 
-                <div className="bg-muted/50 rounded-lg p-6 mb-8 max-w-md mx-auto">
-                  <div className="space-y-3 text-left">
-                    <div className="flex items-center gap-3">
-                      <CalendarIcon className="w-5 h-5 text-primary" />
-                      <span className="font-medium">
-                        {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Clock className="w-5 h-5 text-primary" />
-                      <span className="font-medium">{selectedTime}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <User className="w-5 h-5 text-primary" />
-                      <span className="font-medium">{formData.name}</span>
-                    </div>
+              <div className="space-y-3 p-4 rounded-lg bg-muted/50">
+                <div className="flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Data da Consulta</p>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                    </p>
                   </div>
                 </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <Link href="/">
-                    <Button variant="outline">
-                      Voltar ao Início
-                    </Button>
-                  </Link>
-                  <Link href="/blog">
-                    <Button className="gradient-primary text-white border-0">
-                      Ler Artigos de Saúde
-                    </Button>
-                  </Link>
+                <div className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Horário</p>
+                    <p className="text-sm text-muted-foreground">{selectedTime}</p>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-amber-50 border border-amber-200">
+                <p className="text-sm text-amber-900">
+                  <strong>💡 Dica:</strong> Certifique-se de ter uma conexão estável de internet e estar em um local tranquilo para a consulta.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                <Link href="/" className="flex-1">
+                  <Button variant="outline" className="w-full">
+                    Voltar ao Início
+                  </Button>
+                </Link>
+                <Link href="/patient/login" className="flex-1">
+                  <Button className="w-full gradient-primary text-white border-0">
+                    Acessar Minha Conta
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
