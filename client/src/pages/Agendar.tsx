@@ -1,29 +1,35 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Link } from "wouter";
-import { 
-  Stethoscope, 
-  ArrowLeft, 
-  ArrowRight, 
-  Check, 
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
   Calendar as CalendarIcon,
   Clock,
   User,
   FileSignature,
   CheckCircle2,
-  Loader2
+  Loader2,
 } from "lucide-react";
+import Navigation from "@/components/Navigation";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { format, addDays, isBefore, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-type Step = 'dados' | 'horario' | 'tcle' | 'confirmacao';
+type Step = "dados" | "horario" | "tcle" | "confirmacao";
 
 const TCLE_TEXT = `
 TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO PARA TELECONSULTA
@@ -53,33 +59,31 @@ Estou ciente de que posso revogar este consentimento a qualquer momento, sem pre
 `;
 
 export default function Agendar() {
-  const [step, setStep] = useState<Step>('dados');
+  const [step, setStep] = useState<Step>("dados");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
-  const [selectedTime, setSelectedTime] = useState<string>('');
+  const [selectedTime, setSelectedTime] = useState<string>("");
   const [patientId, setPatientId] = useState<number | null>(null);
   const [appointmentId, setAppointmentId] = useState<number | null>(null);
-  const [meetingLink, setMeetingLink] = useState<string>('');
+  const [meetingLink, setMeetingLink] = useState<string>("");
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasSignature, setHasSignature] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  
+
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    cpf: '',
-    birthDate: '',
-    address: '',
-    notes: ''
+    name: "",
+    email: "",
+    phone: "",
+    birthDate: "",
+    notes: "",
   });
 
   // Queries
   const { data: availability } = trpc.availability.getAll.useQuery();
   const { data: blockedDates } = trpc.blockedDate.getAll.useQuery();
-  
+
   // Get appointments for selected date to check availability
   const { data: dateAppointments } = trpc.appointment.getByDate.useQuery(
-    { date: selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '' },
+    { date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : "" },
     { enabled: !!selectedDate }
   );
 
@@ -91,29 +95,36 @@ export default function Agendar() {
   // Generate available time slots for selected date
   const getAvailableSlots = () => {
     if (!selectedDate || !availability) return [];
-    
+
     const dayOfWeek = selectedDate.getDay();
-    const dayAvailability = availability.filter(a => a.dayOfWeek === dayOfWeek && a.isActive);
-    
+    const dayAvailability = availability.filter(
+      a => a.dayOfWeek === dayOfWeek && a.isActive
+    );
+
     if (dayAvailability.length === 0) return [];
-    
+
     const slots: string[] = [];
     const bookedTimes = dateAppointments?.map(a => a.appointmentTime) || [];
-    
+
     dayAvailability.forEach(slot => {
-      const [startHour, startMin] = slot.startTime.split(':').map(Number);
-      const [endHour, endMin] = slot.endTime.split(':').map(Number);
-      
+      const [startHour, startMin] = slot.startTime.split(":").map(Number);
+      const [endHour, endMin] = slot.endTime.split(":").map(Number);
+
       let currentHour = startHour;
       let currentMin = startMin;
-      
-      while (currentHour < endHour || (currentHour === endHour && currentMin < endMin)) {
-        const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}:00`;
-        
+
+      while (
+        currentHour < endHour ||
+        (currentHour === endHour && currentMin < endMin)
+      ) {
+        const timeStr = `${String(currentHour).padStart(2, "0")}:${String(currentMin).padStart(2, "0")}:00`;
+
         if (!bookedTimes.includes(timeStr)) {
-          slots.push(`${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`);
+          slots.push(
+            `${String(currentHour).padStart(2, "0")}:${String(currentMin).padStart(2, "0")}`
+          );
         }
-        
+
         currentMin += 30;
         if (currentMin >= 60) {
           currentMin = 0;
@@ -121,7 +132,7 @@ export default function Agendar() {
         }
       }
     });
-    
+
     return slots;
   };
 
@@ -129,22 +140,24 @@ export default function Agendar() {
   const isDateDisabled = (date: Date) => {
     // Disable past dates
     if (isBefore(date, startOfDay(new Date()))) return true;
-    
+
     // Disable dates more than 30 days in the future
     if (isBefore(addDays(new Date(), 30), date)) return true;
-    
+
     // Check blocked dates
-    const dateStr = format(date, 'yyyy-MM-dd');
+    const dateStr = format(date, "yyyy-MM-dd");
     const isBlocked = blockedDates?.some(b => {
-      const blockedStr = format(new Date(b.blockedDate), 'yyyy-MM-dd');
+      const blockedStr = format(new Date(b.blockedDate), "yyyy-MM-dd");
       return blockedStr === dateStr && b.isFullDay;
     });
     if (isBlocked) return true;
-    
+
     // Check if day has availability
     const dayOfWeek = date.getDay();
-    const hasAvailability = availability?.some(a => a.dayOfWeek === dayOfWeek && a.isActive);
-    
+    const hasAvailability = availability?.some(
+      a => a.dayOfWeek === dayOfWeek && a.isActive
+    );
+
     return !hasAvailability;
   };
 
@@ -152,46 +165,54 @@ export default function Agendar() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
+
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
-    ctx.fillStyle = 'white';
+
+    ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = '#1a1a1a';
+    ctx.strokeStyle = "#1a1a1a";
     ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
+    ctx.lineCap = "round";
   }, [step]);
 
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const startDrawing = (
+    e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
     setIsDrawing(true);
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
+
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
+
     const rect = canvas.getBoundingClientRect();
-    const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
-    const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
-    
+    const x =
+      "touches" in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
+    const y =
+      "touches" in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
+
     ctx.beginPath();
     ctx.moveTo(x, y);
   };
 
-  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const draw = (
+    e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>
+  ) => {
     if (!isDrawing) return;
-    
+
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
+
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
+
     const rect = canvas.getBoundingClientRect();
-    const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
-    const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
-    
+    const x =
+      "touches" in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
+    const y =
+      "touches" in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
+
     ctx.lineTo(x, y);
     ctx.stroke();
     setHasSignature(true);
@@ -204,41 +225,29 @@ export default function Agendar() {
   const clearSignature = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
+
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
-    ctx.fillStyle = 'white';
+
+    ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     setHasSignature(false);
   };
 
   // Form handlers
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const formatCPF = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
-    return numbers
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d{1,2})/, '$1-$2')
-      .replace(/(-\d{2})\d+?$/, '$1');
-  };
-
   const formatPhone = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
+    const numbers = value.replace(/\D/g, "");
     return numbers
-      .replace(/(\d{2})(\d)/, '($1) $2')
-      .replace(/(\d{5})(\d)/, '$1-$2')
-      .replace(/(-\d{4})\d+?$/, '$1');
-  };
-
-  const handleCPFChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatCPF(e.target.value);
-    setFormData(prev => ({ ...prev, cpf: formatted }));
+      .replace(/(\d{2})(\d)/, "($1) $2")
+      .replace(/(\d{5})(\d)/, "$1-$2")
+      .replace(/(-\d{4})\d+?$/, "$1");
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -248,8 +257,8 @@ export default function Agendar() {
 
   // Step handlers
   const handleDadosSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.cpf) {
-      toast.error('Por favor, preencha todos os campos obrigatórios.');
+    if (!formData.name || !formData.email || !formData.phone) {
+      toast.error("Por favor, preencha todos os campos obrigatórios.");
       return;
     }
 
@@ -257,44 +266,42 @@ export default function Agendar() {
       const result = await createPatient.mutateAsync({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone.replace(/\D/g, ''),
-        cpf: formData.cpf.replace(/\D/g, ''),
+        phone: formData.phone.replace(/\D/g, ""),
         birthDate: formData.birthDate || undefined,
-        address: formData.address || undefined,
       });
-      
+
       setPatientId(result.id);
-      setStep('horario');
+      setStep("horario");
     } catch (error) {
-      toast.error('Erro ao salvar dados. Tente novamente.');
+      toast.error("Erro ao salvar dados. Tente novamente.");
     }
   };
 
   const handleHorarioSubmit = async () => {
     if (!selectedDate || !selectedTime || !patientId) {
-      toast.error('Por favor, selecione uma data e horário.');
+      toast.error("Por favor, selecione uma data e horário.");
       return;
     }
 
     try {
       const result = await createAppointment.mutateAsync({
         patientId,
-        appointmentDate: format(selectedDate, 'yyyy-MM-dd'),
+        appointmentDate: format(selectedDate, "yyyy-MM-dd"),
         appointmentTime: `${selectedTime}:00`,
         notes: formData.notes || undefined,
       });
-      
+
       setAppointmentId(result.id);
       setMeetingLink(result.meetingLink);
-      setStep('tcle');
+      setStep("tcle");
     } catch (error) {
-      toast.error('Erro ao agendar consulta. Tente novamente.');
+      toast.error("Erro ao agendar consulta. Tente novamente.");
     }
   };
 
   const handleTcleSubmit = async () => {
     if (!hasSignature || !patientId || !appointmentId) {
-      toast.error('Por favor, assine o termo para continuar.');
+      toast.error("Por favor, assine o termo para continuar.");
       return;
     }
 
@@ -302,8 +309,8 @@ export default function Agendar() {
     if (!canvas) return;
 
     try {
-      const signatureData = canvas.toDataURL('image/png');
-      
+      const signatureData = canvas.toDataURL("image/png");
+
       await createTcle.mutateAsync({
         patientId,
         appointmentId,
@@ -311,45 +318,28 @@ export default function Agendar() {
         ipAddress: undefined,
         userAgent: navigator.userAgent,
       });
-      
-      setStep('confirmacao');
-      toast.success('Consulta agendada com sucesso!');
+
+      setStep("confirmacao");
+      toast.success("Consulta agendada com sucesso!");
     } catch (error) {
-      toast.error('Erro ao salvar assinatura. Tente novamente.');
+      toast.error("Erro ao salvar assinatura. Tente novamente.");
     }
   };
 
   const availableSlots = getAvailableSlots();
 
   const steps = [
-    { id: 'dados', label: 'Dados', icon: User },
-    { id: 'horario', label: 'Horário', icon: CalendarIcon },
-    { id: 'tcle', label: 'TCLE', icon: FileSignature },
-    { id: 'confirmacao', label: 'Confirmação', icon: CheckCircle2 },
+    { id: "dados", label: "Dados", icon: User },
+    { id: "horario", label: "Horário", icon: CalendarIcon },
+    { id: "tcle", label: "TCLE", icon: FileSignature },
+    { id: "confirmacao", label: "Confirmação", icon: CheckCircle2 },
   ];
 
   const currentStepIndex = steps.findIndex(s => s.id === step);
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <Stethoscope className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
-          </Link>
-          
-          <Link href="/">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar
-            </Button>
-          </Link>
-        </div>
-      </nav>
+      <Navigation />
 
       <div className="pt-24 pb-12 px-4">
         <div className="container max-w-4xl">
@@ -358,27 +348,39 @@ export default function Agendar() {
             <div className="flex items-center justify-between">
               {steps.map((s, index) => (
                 <div key={s.id} className="flex items-center">
-                  <div className={`
+                  <div
+                    className={`
                     flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all
-                    ${index <= currentStepIndex 
-                      ? 'border-primary bg-primary text-white' 
-                      : 'border-muted-foreground/30 text-muted-foreground'}
-                  `}>
+                    ${
+                      index <= currentStepIndex
+                        ? "border-primary bg-primary text-white"
+                        : "border-muted-foreground/30 text-muted-foreground"
+                    }
+                  `}
+                  >
                     {index < currentStepIndex ? (
                       <Check className="w-5 h-5" />
                     ) : (
                       <s.icon className="w-5 h-5" />
                     )}
                   </div>
-                  <span className={`ml-2 text-sm font-medium hidden sm:block ${
-                    index <= currentStepIndex ? 'text-foreground' : 'text-muted-foreground'
-                  }`}>
+                  <span
+                    className={`ml-2 text-sm font-medium hidden sm:block ${
+                      index <= currentStepIndex
+                        ? "text-foreground"
+                        : "text-muted-foreground"
+                    }`}
+                  >
                     {s.label}
                   </span>
                   {index < steps.length - 1 && (
-                    <div className={`w-12 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
-                      index < currentStepIndex ? 'bg-primary' : 'bg-muted-foreground/30'
-                    }`} />
+                    <div
+                      className={`w-12 sm:w-24 h-0.5 mx-2 sm:mx-4 ${
+                        index < currentStepIndex
+                          ? "bg-primary"
+                          : "bg-muted-foreground/30"
+                      }`}
+                    />
                   )}
                 </div>
               ))}
@@ -386,39 +388,28 @@ export default function Agendar() {
           </div>
 
           {/* Step Content */}
-          {step === 'dados' && (
+          {step === "dados" && (
             <Card className="border-0 elegant-shadow">
               <CardHeader>
-                <CardTitle className="text-2xl font-serif">Seus Dados</CardTitle>
+                <CardTitle className="text-2xl font-serif">
+                  Seus Dados
+                </CardTitle>
                 <CardDescription>
                   Preencha suas informações para agendar a consulta
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nome Completo *</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Seu nome completo"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cpf">CPF *</Label>
-                    <Input
-                      id="cpf"
-                      name="cpf"
-                      value={formData.cpf}
-                      onChange={handleCPFChange}
-                      placeholder="000.000.000-00"
-                      maxLength={14}
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nome Completo *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    placeholder="Seu nome completo"
+                  />
                 </div>
-                
+
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="email">E-mail *</Label>
@@ -443,32 +434,20 @@ export default function Agendar() {
                     />
                   </div>
                 </div>
-                
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="birthDate">Data de Nascimento</Label>
-                    <Input
-                      id="birthDate"
-                      name="birthDate"
-                      type="date"
-                      value={formData.birthDate}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Endereço</Label>
-                    <Input
-                      id="address"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      placeholder="Cidade, Estado"
-                    />
-                  </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="birthDate">Data de Nascimento</Label>
+                  <Input
+                    id="birthDate"
+                    name="birthDate"
+                    type="date"
+                    value={formData.birthDate}
+                    onChange={handleInputChange}
+                  />
                 </div>
 
                 <div className="flex justify-end pt-4">
-                  <Button 
+                  <Button
                     onClick={handleDadosSubmit}
                     disabled={createPatient.isPending}
                     className="gradient-primary text-white border-0"
@@ -484,10 +463,12 @@ export default function Agendar() {
             </Card>
           )}
 
-          {step === 'horario' && (
+          {step === "horario" && (
             <Card className="border-0 elegant-shadow">
               <CardHeader>
-                <CardTitle className="text-2xl font-serif">Escolha o Horário</CardTitle>
+                <CardTitle className="text-2xl font-serif">
+                  Escolha o Horário
+                </CardTitle>
                 <CardDescription>
                   Selecione a data e horário mais conveniente para você
                 </CardDescription>
@@ -505,7 +486,7 @@ export default function Agendar() {
                       className="rounded-lg border"
                     />
                   </div>
-                  
+
                   <div>
                     <Label className="mb-4 block">Horários Disponíveis</Label>
                     {selectedDate ? (
@@ -514,8 +495,14 @@ export default function Agendar() {
                           {availableSlots.map(time => (
                             <Button
                               key={time}
-                              variant={selectedTime === time ? "default" : "outline"}
-                              className={selectedTime === time ? "gradient-primary text-white border-0" : ""}
+                              variant={
+                                selectedTime === time ? "default" : "outline"
+                              }
+                              className={
+                                selectedTime === time
+                                  ? "gradient-primary text-white border-0"
+                                  : ""
+                              }
                               onClick={() => setSelectedTime(time)}
                             >
                               <Clock className="w-4 h-4 mr-1" />
@@ -549,13 +536,17 @@ export default function Agendar() {
                 </div>
 
                 <div className="flex justify-between pt-6">
-                  <Button variant="outline" onClick={() => setStep('dados')}>
+                  <Button variant="outline" onClick={() => setStep("dados")}>
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Voltar
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleHorarioSubmit}
-                    disabled={!selectedDate || !selectedTime || createAppointment.isPending}
+                    disabled={
+                      !selectedDate ||
+                      !selectedTime ||
+                      createAppointment.isPending
+                    }
                     className="gradient-primary text-white border-0"
                   >
                     {createAppointment.isPending ? (
@@ -569,10 +560,12 @@ export default function Agendar() {
             </Card>
           )}
 
-          {step === 'tcle' && (
+          {step === "tcle" && (
             <Card className="border-0 elegant-shadow">
               <CardHeader>
-                <CardTitle className="text-2xl font-serif">Termo de Consentimento</CardTitle>
+                <CardTitle className="text-2xl font-serif">
+                  Termo de Consentimento
+                </CardTitle>
                 <CardDescription>
                   Leia atentamente e assine o TCLE para confirmar sua consulta
                 </CardDescription>
@@ -589,7 +582,7 @@ export default function Agendar() {
                   <p className="text-sm text-muted-foreground">
                     Use o mouse ou o dedo para assinar no campo abaixo
                   </p>
-                  
+
                   <div className="border rounded-lg p-2 bg-white">
                     <canvas
                       ref={canvasRef}
@@ -605,18 +598,18 @@ export default function Agendar() {
                       onTouchEnd={stopDrawing}
                     />
                   </div>
-                  
+
                   <Button variant="outline" size="sm" onClick={clearSignature}>
                     Limpar Assinatura
                   </Button>
                 </div>
 
                 <div className="flex justify-between pt-6">
-                  <Button variant="outline" onClick={() => setStep('horario')}>
+                  <Button variant="outline" onClick={() => setStep("horario")}>
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Voltar
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleTcleSubmit}
                     disabled={!hasSignature || createTcle.isPending}
                     className="gradient-primary text-white border-0"
@@ -632,20 +625,21 @@ export default function Agendar() {
             </Card>
           )}
 
-          {step === 'confirmacao' && (
+          {step === "confirmacao" && (
             <Card className="border-0 elegant-shadow">
               <CardContent className="pt-12 pb-8 text-center">
                 <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6">
                   <CheckCircle2 className="w-10 h-10 text-white" />
                 </div>
-                
+
                 <h2 className="text-3xl font-serif font-bold text-foreground mb-4">
                   Consulta Agendada!
                 </h2>
-                
+
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                  Sua consulta foi agendada com sucesso. Você receberá uma confirmação 
-                  por WhatsApp com o link da videochamada no dia da consulta.
+                  Sua consulta foi agendada com sucesso. Você receberá uma
+                  confirmação por WhatsApp com o link da videochamada no dia da
+                  consulta.
                 </p>
 
                 <div className="bg-muted/50 rounded-lg p-6 mb-8 max-w-md mx-auto">
@@ -653,7 +647,10 @@ export default function Agendar() {
                     <div className="flex items-center gap-3">
                       <CalendarIcon className="w-5 h-5 text-primary" />
                       <span className="font-medium">
-                        {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                        {selectedDate &&
+                          format(selectedDate, "dd 'de' MMMM 'de' yyyy", {
+                            locale: ptBR,
+                          })}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -669,9 +666,7 @@ export default function Agendar() {
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Link href="/">
-                    <Button variant="outline">
-                      Voltar ao Início
-                    </Button>
+                    <Button variant="outline">Voltar ao Início</Button>
                   </Link>
                   <Link href="/blog">
                     <Button className="gradient-primary text-white border-0">

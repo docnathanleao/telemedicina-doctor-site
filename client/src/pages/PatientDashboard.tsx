@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { 
-  Stethoscope, 
-  LogOut, 
-  Calendar, 
-  Clock, 
+import {
+  Stethoscope,
+  LogOut,
+  Calendar,
+  Clock,
   FileText,
   Download,
   Video,
@@ -17,7 +23,7 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  FileUp
+  FileUp,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -58,7 +64,9 @@ export default function PatientDashboard() {
         <Card className="border-0 elegant-shadow max-w-md">
           <CardContent className="p-8 text-center">
             <AlertCircle className="w-12 h-12 text-orange-500 mx-auto mb-4" />
-            <h2 className="text-lg font-semibold text-foreground mb-2">Sessão Expirada</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-2">
+              Sessão Expirada
+            </h2>
             <p className="text-muted-foreground mb-6">
               Sua sessão expirou. Por favor, faça login novamente.
             </p>
@@ -73,7 +81,9 @@ export default function PatientDashboard() {
     );
   }
 
-  const upcomingAppointments = appointments.filter(a => a.status === "confirmed");
+  const upcomingAppointments = appointments.filter(
+    a => a.status === "confirmed"
+  );
   const pastAppointments = appointments.filter(a => a.status === "completed");
 
   return (
@@ -85,11 +95,13 @@ export default function PatientDashboard() {
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Meu Atendimento</span>
+            <span className="font-serif text-xl font-semibold text-foreground">
+              Meu Atendimento
+            </span>
           </Link>
-          
-          <Button 
-            variant="ghost" 
+
+          <Button
+            variant="ghost"
             size="sm"
             onClick={() => {
               setLocation("/");
@@ -124,14 +136,18 @@ export default function PatientDashboard() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Email</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Email
+                </p>
                 <p className="text-sm font-medium text-foreground flex items-center gap-2">
                   <Mail className="w-4 h-4 text-primary" />
                   {patient.email}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Telefone</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Telefone
+                </p>
                 <p className="text-sm font-medium text-foreground flex items-center gap-2">
                   <Phone className="w-4 h-4 text-primary" />
                   {patient.phone}
@@ -153,8 +169,8 @@ export default function PatientDashboard() {
                 {upcomingAppointments.length}
               </p>
               <p className="text-sm text-muted-foreground">
-                {upcomingAppointments.length === 1 
-                  ? "1 consulta agendada" 
+                {upcomingAppointments.length === 1
+                  ? "1 consulta agendada"
                   : `${upcomingAppointments.length} consultas agendadas`}
               </p>
             </CardContent>
@@ -173,8 +189,8 @@ export default function PatientDashboard() {
                 {documents.length}
               </p>
               <p className="text-sm text-muted-foreground">
-                {documents.length === 1 
-                  ? "1 documento armazenado" 
+                {documents.length === 1
+                  ? "1 documento armazenado"
                   : `${documents.length} documentos armazenados`}
               </p>
             </CardContent>
@@ -188,22 +204,23 @@ export default function PatientDashboard() {
               <Calendar className="w-5 h-5 text-primary" />
               Próximas Consultas
             </CardTitle>
-            <CardDescription>
-              Suas consultas confirmadas
-            </CardDescription>
+            <CardDescription>Suas consultas confirmadas</CardDescription>
           </CardHeader>
           <CardContent>
             {upcomingAppointments.length > 0 ? (
               <div className="space-y-4">
-                {upcomingAppointments.map((appointment) => (
-                  <div 
+                {upcomingAppointments.map(appointment => (
+                  <div
                     key={appointment.id}
                     className="p-4 rounded-lg border border-border bg-card hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="default" className="bg-blue-100 text-blue-700">
+                          <Badge
+                            variant="default"
+                            className="bg-blue-100 text-blue-700"
+                          >
                             <CheckCircle2 className="w-3 h-3 mr-1" />
                             Confirmada
                           </Badge>
@@ -211,7 +228,11 @@ export default function PatientDashboard() {
                         <div className="flex items-center gap-4 text-sm">
                           <span className="flex items-center gap-1 text-primary font-medium">
                             <Calendar className="w-4 h-4" />
-                            {format(new Date(appointment.appointmentDate), "dd 'de' MMMM", { locale: ptBR })}
+                            {format(
+                              new Date(appointment.appointmentDate),
+                              "dd 'de' MMMM",
+                              { locale: ptBR }
+                            )}
                           </span>
                           <span className="flex items-center gap-1 text-muted-foreground">
                             <Clock className="w-4 h-4" />
@@ -220,8 +241,15 @@ export default function PatientDashboard() {
                         </div>
                       </div>
                       {appointment.meetingLink && (
-                        <a href={appointment.meetingLink} target="_blank" rel="noopener noreferrer">
-                          <Button size="sm" className="gradient-primary text-white border-0">
+                        <a
+                          href={appointment.meetingLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button
+                            size="sm"
+                            className="gradient-primary text-white border-0"
+                          >
                             <Video className="w-4 h-4 mr-2" />
                             Entrar na Consulta
                           </Button>
@@ -261,7 +289,10 @@ export default function PatientDashboard() {
                   Exames, prescrições e relatórios médicos
                 </CardDescription>
               </div>
-              <Button size="sm" className="gradient-primary text-white border-0">
+              <Button
+                size="sm"
+                className="gradient-primary text-white border-0"
+              >
                 <FileUp className="w-4 h-4 mr-2" />
                 Upload
               </Button>
@@ -270,8 +301,8 @@ export default function PatientDashboard() {
           <CardContent>
             {documents.length > 0 ? (
               <div className="space-y-3">
-                {documents.map((doc) => (
-                  <div 
+                {documents.map(doc => (
+                  <div
                     key={doc.id}
                     className="p-3 rounded-lg border border-border bg-card hover:shadow-md transition-shadow flex items-center justify-between"
                   >
@@ -284,7 +315,11 @@ export default function PatientDashboard() {
                           {doc.fileName}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(doc.createdAt), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                          {format(
+                            new Date(doc.createdAt),
+                            "dd 'de' MMMM 'de' yyyy",
+                            { locale: ptBR }
+                          )}
                         </p>
                       </div>
                     </div>
@@ -318,8 +353,8 @@ export default function PatientDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {pastAppointments.map((appointment) => (
-                  <div 
+                {pastAppointments.map(appointment => (
+                  <div
                     key={appointment.id}
                     className="p-3 rounded-lg border border-border bg-card/50 flex items-center justify-between"
                   >
@@ -327,7 +362,11 @@ export default function PatientDashboard() {
                       <CheckCircle2 className="w-5 h-5 text-green-600" />
                       <div>
                         <p className="text-sm font-medium text-foreground">
-                          {format(new Date(appointment.appointmentDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                          {format(
+                            new Date(appointment.appointmentDate),
+                            "dd 'de' MMMM 'de' yyyy",
+                            { locale: ptBR }
+                          )}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {appointment.appointmentTime}

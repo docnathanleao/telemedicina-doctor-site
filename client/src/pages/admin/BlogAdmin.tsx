@@ -37,15 +37,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { trpc } from "@/lib/trpc";
-import { 
-  Search, 
+import {
+  Search,
   Plus,
   Edit,
   Trash2,
   Eye,
   FileText,
   Calendar,
-  Loader2
+  Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -58,81 +58,83 @@ type PostForm = {
   coverImage: string;
   category: string;
   tags: string;
-  status: 'draft' | 'published';
+  status: "draft" | "published";
 };
 
 const initialForm: PostForm = {
-  title: '',
-  content: '',
-  excerpt: '',
-  coverImage: '',
-  category: '',
-  tags: '',
-  status: 'draft',
+  title: "",
+  content: "",
+  excerpt: "",
+  coverImage: "",
+  category: "",
+  tags: "",
+  status: "draft",
 };
 
 export default function AdminBlog() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [form, setForm] = useState<PostForm>(initialForm);
-  
+
   const utils = trpc.useUtils();
   const { data: posts, isLoading } = trpc.blog.getAll.useQuery();
-  
+
   const createPost = trpc.blog.create.useMutation({
     onSuccess: () => {
       utils.blog.getAll.invalidate();
       setIsDialogOpen(false);
       setForm(initialForm);
-      toast.success('Artigo criado com sucesso!');
+      toast.success("Artigo criado com sucesso!");
     },
     onError: () => {
-      toast.error('Erro ao criar artigo');
-    }
+      toast.error("Erro ao criar artigo");
+    },
   });
-  
+
   const updatePost = trpc.blog.update.useMutation({
     onSuccess: () => {
       utils.blog.getAll.invalidate();
       setIsDialogOpen(false);
       setEditingId(null);
       setForm(initialForm);
-      toast.success('Artigo atualizado com sucesso!');
+      toast.success("Artigo atualizado com sucesso!");
     },
     onError: () => {
-      toast.error('Erro ao atualizar artigo');
-    }
+      toast.error("Erro ao atualizar artigo");
+    },
   });
-  
+
   const deletePost = trpc.blog.delete.useMutation({
     onSuccess: () => {
       utils.blog.getAll.invalidate();
       setDeleteId(null);
-      toast.success('Artigo excluído com sucesso!');
+      toast.success("Artigo excluído com sucesso!");
     },
     onError: () => {
-      toast.error('Erro ao excluir artigo');
-    }
+      toast.error("Erro ao excluir artigo");
+    },
   });
 
-  const filteredPosts = posts?.filter(post => {
-    const matchesSearch = !searchTerm || 
-      post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      post.category?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  }) || [];
+  const filteredPosts =
+    posts?.filter(post => {
+      const matchesSearch =
+        !searchTerm ||
+        post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        post.category?.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesSearch;
+    }) || [];
 
   const handleEdit = (post: NonNullable<typeof posts>[0]) => {
     setEditingId(post.id);
     setForm({
       title: post.title,
       content: post.content,
-      excerpt: post.excerpt || '',
-      coverImage: post.coverImage || '',
-      category: post.category || '',
-      tags: post.tags || '',
+      excerpt: post.excerpt || "",
+      coverImage: post.coverImage || "",
+      category: post.category || "",
+      tags: post.tags || "",
       status: post.status,
     });
     setIsDialogOpen(true);
@@ -140,7 +142,7 @@ export default function AdminBlog() {
 
   const handleSubmit = () => {
     if (!form.title || !form.content) {
-      toast.error('Título e conteúdo são obrigatórios');
+      toast.error("Título e conteúdo são obrigatórios");
       return;
     }
 
@@ -164,10 +166,12 @@ export default function AdminBlog() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-foreground">Blog</h1>
+          <h1 className="text-3xl font-serif font-bold text-foreground">
+            Blog
+          </h1>
           <p className="text-muted-foreground">Gerencie seus artigos médicos</p>
         </div>
-        <Button 
+        <Button
           onClick={() => setIsDialogOpen(true)}
           className="gradient-primary text-white border-0"
         >
@@ -184,7 +188,7 @@ export default function AdminBlog() {
             <Input
               placeholder="Buscar por título ou categoria..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -212,13 +216,13 @@ export default function AdminBlog() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredPosts.map((post) => (
+                  {filteredPosts.map(post => (
                     <TableRow key={post.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           {post.coverImage ? (
-                            <img 
-                              src={post.coverImage} 
+                            <img
+                              src={post.coverImage}
                               alt={post.title}
                               className="w-10 h-10 rounded object-cover"
                             />
@@ -228,9 +232,11 @@ export default function AdminBlog() {
                             </div>
                           )}
                           <div>
-                            <p className="font-medium line-clamp-1">{post.title}</p>
+                            <p className="font-medium line-clamp-1">
+                              {post.title}
+                            </p>
                             <p className="text-sm text-muted-foreground line-clamp-1">
-                              {post.excerpt || 'Sem resumo'}
+                              {post.excerpt || "Sem resumo"}
                             </p>
                           </div>
                         </div>
@@ -245,12 +251,16 @@ export default function AdminBlog() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <span className={`text-xs px-2 py-1 rounded-full ${
-                          post.status === 'published' 
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}>
-                          {post.status === 'published' ? 'Publicado' : 'Rascunho'}
+                        <span
+                          className={`text-xs px-2 py-1 rounded-full ${
+                            post.status === "published"
+                              ? "bg-blue-100 text-blue-700"
+                              : "bg-yellow-100 text-yellow-700"
+                          }`}
+                        >
+                          {post.status === "published"
+                            ? "Publicado"
+                            : "Rascunho"}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -262,13 +272,19 @@ export default function AdminBlog() {
                       <TableCell>
                         <div className="flex items-center gap-1 text-muted-foreground text-sm">
                           <Calendar className="w-3 h-3" />
-                          {format(new Date(post.createdAt), "dd/MM/yy", { locale: ptBR })}
+                          {format(new Date(post.createdAt), "dd/MM/yy", {
+                            locale: ptBR,
+                          })}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          {post.status === 'published' && (
-                            <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer">
+                          {post.status === "published" && (
+                            <a
+                              href={`/blog/${post.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               <Button variant="ghost" size="sm">
                                 <Eye className="w-4 h-4" />
                               </Button>
@@ -299,8 +315,8 @@ export default function AdminBlog() {
             <div className="text-center py-12 text-muted-foreground">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>Nenhum artigo encontrado</p>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="mt-4"
                 onClick={() => setIsDialogOpen(true)}
               >
@@ -317,17 +333,19 @@ export default function AdminBlog() {
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-serif">
-              {editingId ? 'Editar Artigo' : 'Novo Artigo'}
+              {editingId ? "Editar Artigo" : "Novo Artigo"}
             </DialogTitle>
           </DialogHeader>
-          
+
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="title">Título *</Label>
               <Input
                 id="title"
                 value={form.title}
-                onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))}
+                onChange={e =>
+                  setForm(prev => ({ ...prev, title: e.target.value }))
+                }
                 placeholder="Título do artigo"
               />
             </div>
@@ -338,15 +356,22 @@ export default function AdminBlog() {
                 <Input
                   id="category"
                   value={form.category}
-                  onChange={(e) => setForm(prev => ({ ...prev, category: e.target.value }))}
+                  onChange={e =>
+                    setForm(prev => ({ ...prev, category: e.target.value }))
+                  }
                   placeholder="Ex: Saúde, Bem-estar"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="status">Status</Label>
-                <Select 
-                  value={form.status} 
-                  onValueChange={(v) => setForm(prev => ({ ...prev, status: v as 'draft' | 'published' }))}
+                <Select
+                  value={form.status}
+                  onValueChange={v =>
+                    setForm(prev => ({
+                      ...prev,
+                      status: v as "draft" | "published",
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -364,7 +389,9 @@ export default function AdminBlog() {
               <Input
                 id="coverImage"
                 value={form.coverImage}
-                onChange={(e) => setForm(prev => ({ ...prev, coverImage: e.target.value }))}
+                onChange={e =>
+                  setForm(prev => ({ ...prev, coverImage: e.target.value }))
+                }
                 placeholder="https://..."
               />
             </div>
@@ -374,7 +401,9 @@ export default function AdminBlog() {
               <Textarea
                 id="excerpt"
                 value={form.excerpt}
-                onChange={(e) => setForm(prev => ({ ...prev, excerpt: e.target.value }))}
+                onChange={e =>
+                  setForm(prev => ({ ...prev, excerpt: e.target.value }))
+                }
                 placeholder="Breve descrição do artigo..."
                 rows={2}
               />
@@ -385,7 +414,9 @@ export default function AdminBlog() {
               <Textarea
                 id="content"
                 value={form.content}
-                onChange={(e) => setForm(prev => ({ ...prev, content: e.target.value }))}
+                onChange={e =>
+                  setForm(prev => ({ ...prev, content: e.target.value }))
+                }
                 placeholder="Escreva o conteúdo do artigo em Markdown..."
                 rows={12}
                 className="font-mono text-sm"
@@ -397,7 +428,9 @@ export default function AdminBlog() {
               <Input
                 id="tags"
                 value={form.tags}
-                onChange={(e) => setForm(prev => ({ ...prev, tags: e.target.value }))}
+                onChange={e =>
+                  setForm(prev => ({ ...prev, tags: e.target.value }))
+                }
                 placeholder='["saude", "telemedicina"]'
               />
             </div>
@@ -407,7 +440,7 @@ export default function AdminBlog() {
             <Button variant="outline" onClick={handleClose}>
               Cancelar
             </Button>
-            <Button 
+            <Button
               onClick={handleSubmit}
               disabled={createPost.isPending || updatePost.isPending}
               className="gradient-primary text-white border-0"
@@ -415,7 +448,7 @@ export default function AdminBlog() {
               {(createPost.isPending || updatePost.isPending) && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               )}
-              {editingId ? 'Salvar' : 'Criar'}
+              {editingId ? "Salvar" : "Criar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -427,7 +460,8 @@ export default function AdminBlog() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir artigo?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. O artigo será permanentemente excluído.
+              Esta ação não pode ser desfeita. O artigo será permanentemente
+              excluído.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

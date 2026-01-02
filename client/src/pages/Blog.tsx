@@ -2,22 +2,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
-import { 
-  Stethoscope, 
-  ArrowLeft, 
-  Search,
-  Calendar,
-  Eye,
-  ArrowRight
-} from "lucide-react";
+import { Search, Calendar, Eye, ArrowRight, Stethoscope } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useState, useMemo } from "react";
+import Navigation from "@/components/Navigation";
 
 export default function Blog() {
   const { data: posts, isLoading } = trpc.blog.getPublished.useQuery();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const categories = useMemo(() => {
@@ -29,50 +23,24 @@ export default function Blog() {
   const filteredPosts = useMemo(() => {
     if (!posts) return [];
     return posts.filter(post => {
-      const matchesSearch = !searchTerm || 
+      const matchesSearch =
+        !searchTerm ||
         post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         post.excerpt?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = !selectedCategory || post.category === selectedCategory;
+      const matchesCategory =
+        !selectedCategory || post.category === selectedCategory;
       return matchesSearch && matchesCategory;
     });
   }, [posts, searchTerm, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <Stethoscope className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
-          </Link>
-          
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Início
-            </Link>
-            <Link href="/agendar" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Agendar Consulta
-            </Link>
-            <Link href="/blog" className="text-sm font-medium text-foreground">
-              Blog
-            </Link>
-          </div>
-          
-          <Link href="/agendar">
-            <Button className="gradient-primary text-white border-0 shadow-lg shadow-primary/25">
-              Agendar Consulta
-            </Button>
-          </Link>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Hero */}
       <section className="pt-32 pb-12 px-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
-        
+
         <div className="container relative">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
@@ -81,14 +49,14 @@ export default function Blog() {
             <p className="text-lg text-muted-foreground mb-8">
               Artigos, dicas e informações sobre saúde e bem-estar
             </p>
-            
+
             {/* Search */}
             <div className="relative max-w-md mx-auto">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 placeholder="Buscar artigos..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={e => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
             </div>
@@ -105,17 +73,27 @@ export default function Blog() {
                 variant={selectedCategory === null ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory(null)}
-                className={selectedCategory === null ? "gradient-primary text-white border-0" : ""}
+                className={
+                  selectedCategory === null
+                    ? "gradient-primary text-white border-0"
+                    : ""
+                }
               >
                 Todos
               </Button>
               {categories.map(category => (
                 <Button
                   key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
+                  variant={
+                    selectedCategory === category ? "default" : "outline"
+                  }
                   size="sm"
                   onClick={() => setSelectedCategory(category)}
-                  className={selectedCategory === category ? "gradient-primary text-white border-0" : ""}
+                  className={
+                    selectedCategory === category
+                      ? "gradient-primary text-white border-0"
+                      : ""
+                  }
                 >
                   {category}
                 </Button>
@@ -148,8 +126,8 @@ export default function Blog() {
                   <Card className="border-0 elegant-shadow bg-card hover:shadow-xl transition-all duration-300 cursor-pointer h-full group">
                     {post.coverImage ? (
                       <div className="aspect-video overflow-hidden rounded-t-lg">
-                        <img 
-                          src={post.coverImage} 
+                        <img
+                          src={post.coverImage}
                           alt={post.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
@@ -176,7 +154,10 @@ export default function Blog() {
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          {post.publishedAt && format(new Date(post.publishedAt), "dd MMM yyyy", { locale: ptBR })}
+                          {post.publishedAt &&
+                            format(new Date(post.publishedAt), "dd MMM yyyy", {
+                              locale: ptBR,
+                            })}
                         </div>
                         <div className="flex items-center gap-1">
                           <Eye className="w-3 h-3" />
@@ -197,12 +178,12 @@ export default function Blog() {
                 Nenhum artigo encontrado
               </h3>
               <p className="text-muted-foreground mb-6">
-                {searchTerm 
+                {searchTerm
                   ? `Não encontramos artigos para "${searchTerm}"`
                   : "Ainda não há artigos publicados"}
               </p>
               {searchTerm && (
-                <Button variant="outline" onClick={() => setSearchTerm('')}>
+                <Button variant="outline" onClick={() => setSearchTerm("")}>
                   Limpar busca
                 </Button>
               )}
@@ -239,11 +220,14 @@ export default function Blog() {
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-4 h-4 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
+              <span className="font-serif text-lg font-semibold text-foreground">
+                Dr. Nathan L. G. Leão
+              </span>
             </div>
-            
+
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Dr. Nathan L. G. Leão. Todos os direitos reservados.
+              © {new Date().getFullYear()} Dr. Nathan L. G. Leão. Todos os
+              direitos reservados.
             </p>
           </div>
         </div>
