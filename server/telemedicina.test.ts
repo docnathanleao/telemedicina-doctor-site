@@ -57,7 +57,7 @@ describe("Dashboard Stats", () => {
     const caller = appRouter.createCaller(ctx);
 
     const stats = await caller.dashboard.stats();
-    
+
     expect(stats).toBeDefined();
     expect(typeof stats.totalPatients).toBe("number");
     expect(typeof stats.totalAppointments).toBe("number");
@@ -72,7 +72,7 @@ describe("Availability", () => {
     const caller = appRouter.createCaller(ctx);
 
     const availability = await caller.availability.getAll();
-    
+
     expect(Array.isArray(availability)).toBe(true);
   });
 
@@ -82,7 +82,7 @@ describe("Availability", () => {
 
     // Monday = 1
     const availability = await caller.availability.getByDay({ dayOfWeek: 1 });
-    
+
     expect(Array.isArray(availability)).toBe(true);
   });
 });
@@ -93,7 +93,7 @@ describe("Blocked Dates", () => {
     const caller = appRouter.createCaller(ctx);
 
     const blockedDates = await caller.blockedDate.getAll();
-    
+
     expect(Array.isArray(blockedDates)).toBe(true);
   });
 });
@@ -104,7 +104,7 @@ describe("Blog", () => {
     const caller = appRouter.createCaller(ctx);
 
     const posts = await caller.blog.getPublished();
-    
+
     expect(Array.isArray(posts)).toBe(true);
   });
 
@@ -113,7 +113,7 @@ describe("Blog", () => {
     const caller = appRouter.createCaller(ctx);
 
     const posts = await caller.blog.getAll();
-    
+
     expect(Array.isArray(posts)).toBe(true);
   });
 });
@@ -124,7 +124,7 @@ describe("Patients", () => {
     const caller = appRouter.createCaller(ctx);
 
     const patients = await caller.patient.getAll();
-    
+
     expect(Array.isArray(patients)).toBe(true);
   });
 });
@@ -135,7 +135,7 @@ describe("Appointments", () => {
     const caller = appRouter.createCaller(ctx);
 
     const appointments = await caller.appointment.getAll();
-    
+
     expect(Array.isArray(appointments)).toBe(true);
   });
 });
@@ -146,7 +146,7 @@ describe("Auth", () => {
     const caller = appRouter.createCaller(ctx);
 
     const me = await caller.auth.me();
-    
+
     expect(me).toBeDefined();
     expect(me?.name).toBe("Dr. Admin");
     expect(me?.role).toBe("admin");
@@ -157,7 +157,7 @@ describe("Auth", () => {
     const caller = appRouter.createCaller(ctx);
 
     const me = await caller.auth.me();
-    
+
     expect(me).toBeNull();
   });
 });

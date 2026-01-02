@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -24,8 +24,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { 
-  Search, 
+import {
+  Search,
   Calendar,
   Clock,
   User,
@@ -37,32 +37,34 @@ import {
   CheckCircle2,
   XCircle,
   Eye,
-  Filter
+  Filter,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 
-type StatusFilter = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';
+type StatusFilter = "all" | "pending" | "confirmed" | "completed" | "cancelled";
 
 export default function AdminConsultas() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [selectedAppointment, setSelectedAppointment] = useState<number | null>(null);
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [selectedAppointment, setSelectedAppointment] = useState<number | null>(
+    null
+  );
+
   const utils = trpc.useUtils();
   const { data: appointments, isLoading } = trpc.appointment.getAll.useQuery();
   const updateStatus = trpc.appointment.updateStatus.useMutation({
     onSuccess: () => {
       utils.appointment.getAll.invalidate();
-      toast.success('Status atualizado com sucesso!');
-    }
+      toast.success("Status atualizado com sucesso!");
+    },
   });
   const markWhatsappSent = trpc.appointment.markWhatsappSent.useMutation({
     onSuccess: () => {
       utils.appointment.getAll.invalidate();
-      toast.success('Marcado como enviado!');
-    }
+      toast.success("Marcado como enviado!");
+    },
   });
 
   const { data: appointmentDetails } = trpc.appointment.getById.useQuery(
@@ -78,55 +80,66 @@ export default function AdminConsultas() {
     { enabled: !!selectedAppointment }
   );
 
-  const filteredAppointments = appointments?.filter(({ appointment, patient }) => {
-    const matchesSearch = !searchTerm || 
-      patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.cpf.includes(searchTerm);
-    const matchesStatus = statusFilter === 'all' || appointment.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  }) || [];
+  const filteredAppointments =
+    appointments?.filter(({ appointment, patient }) => {
+      const matchesSearch =
+        !searchTerm ||
+        patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (patient.cpf && patient.cpf.includes(searchTerm));
+      const matchesStatus =
+        statusFilter === "all" || appointment.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    }) || [];
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      pending: 'bg-yellow-100 text-yellow-700',
-      confirmed: 'bg-blue-100 text-blue-700',
-      completed: 'bg-blue-100 text-blue-700',
-      cancelled: 'bg-red-100 text-red-700',
+      pending: "bg-yellow-100 text-yellow-700",
+      confirmed: "bg-blue-100 text-blue-700",
+      completed: "bg-blue-100 text-blue-700",
+      cancelled: "bg-red-100 text-red-700",
     };
     const labels = {
-      pending: 'Pendente',
-      confirmed: 'Confirmada',
-      completed: 'Realizada',
-      cancelled: 'Cancelada',
+      pending: "Pendente",
+      confirmed: "Confirmada",
+      completed: "Realizada",
+      cancelled: "Cancelada",
     };
     return (
-      <span className={`text-xs px-2 py-1 rounded-full ${styles[status as keyof typeof styles]}`}>
+      <span
+        className={`text-xs px-2 py-1 rounded-full ${styles[status as keyof typeof styles]}`}
+      >
         {labels[status as keyof typeof labels]}
       </span>
     );
   };
 
   const handleSendWhatsApp = (appointment: any, patient: any) => {
-    const date = format(new Date(appointment.appointmentDate), "dd/MM/yyyy", { locale: ptBR });
+    const date = format(new Date(appointment.appointmentDate), "dd/MM/yyyy", {
+      locale: ptBR,
+    });
     const time = appointment.appointmentTime.slice(0, 5);
     const message = encodeURIComponent(
       `Olá ${patient.name}! 👋\n\n` +
-      `Sua consulta está confirmada para *${date}* às *${time}*.\n\n` +
-      `📹 Link da videochamada:\n${appointment.meetingLink}\n\n` +
-      `Por favor, acesse o link alguns minutos antes do horário marcado.\n\n` +
-      `Qualquer dúvida, estou à disposição!`
+        `Sua consulta está confirmada para *${date}* às *${time}*.\n\n` +
+        `📹 Link da videochamada:\n${appointment.meetingLink}\n\n` +
+        `Por favor, acesse o link alguns minutos antes do horário marcado.\n\n` +
+        `Qualquer dúvida, estou à disposição!`
     );
-    const phone = patient.phone.replace(/\D/g, '');
-    window.open(`https://wa.me/55${phone}?text=${message}`, '_blank');
+    const phone = patient.phone.replace(/\D/g, "");
+    window.open(`https://wa.me/55${phone}?text=${message}`, "_blank");
     markWhatsappSent.mutate({ id: appointment.id });
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-serif font-bold text-foreground">Consultas</h1>
-        <p className="text-muted-foreground">Gerencie todas as consultas agendadas</p>
+        <h1 className="text-3xl font-serif font-bold text-foreground">
+          Consultas
+        </h1>
+        <p className="text-muted-foreground">
+          Gerencie todas as consultas agendadas
+        </p>
       </div>
 
       {/* Filters */}
@@ -136,13 +149,16 @@ export default function AdminConsultas() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por nome, email ou CPF..."
+                placeholder="Buscar por nome ou email..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={e => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+            <Select
+              value={statusFilter}
+              onValueChange={v => setStatusFilter(v as StatusFilter)}
+            >
               <SelectTrigger className="w-full md:w-48">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Filtrar por status" />
@@ -190,21 +206,29 @@ export default function AdminConsultas() {
                           </div>
                           <div>
                             <p className="font-medium">{patient.name}</p>
-                            <p className="text-sm text-muted-foreground">{patient.email}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {patient.email}
+                            </p>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
-                          {format(new Date(appointment.appointmentDate), "dd/MM/yyyy", { locale: ptBR })}
+                          {format(
+                            new Date(appointment.appointmentDate),
+                            "dd/MM/yyyy",
+                            { locale: ptBR }
+                          )}
                         </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Clock className="w-3 h-3" />
                           {appointment.appointmentTime.slice(0, 5)}
                         </div>
                       </TableCell>
-                      <TableCell>{getStatusBadge(appointment.status)}</TableCell>
+                      <TableCell>
+                        {getStatusBadge(appointment.status)}
+                      </TableCell>
                       <TableCell>
                         {appointment.whatsappSent ? (
                           <span className="text-xs text-blue-600 flex items-center gap-1">
@@ -212,7 +236,9 @@ export default function AdminConsultas() {
                             Enviado
                           </span>
                         ) : (
-                          <span className="text-xs text-muted-foreground">Não enviado</span>
+                          <span className="text-xs text-muted-foreground">
+                            Não enviado
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="text-right">
@@ -220,54 +246,82 @@ export default function AdminConsultas() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setSelectedAppointment(appointment.id)}
+                            onClick={() =>
+                              setSelectedAppointment(appointment.id)
+                            }
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          {appointment.status === 'confirmed' && (
+                          {appointment.status === "confirmed" && (
                             <>
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleSendWhatsApp(appointment, patient)}
+                                onClick={() =>
+                                  handleSendWhatsApp(appointment, patient)
+                                }
                                 title="Enviar WhatsApp"
                               >
                                 <MessageCircle className="w-4 h-4 text-blue-600" />
                               </Button>
                               {appointment.meetingLink && (
-                                <a href={appointment.meetingLink} target="_blank" rel="noopener noreferrer">
-                                  <Button variant="ghost" size="sm" title="Entrar na sala">
+                                <a
+                                  href={appointment.meetingLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    title="Entrar na sala"
+                                  >
                                     <Video className="w-4 h-4 text-primary" />
                                   </Button>
                                 </a>
                               )}
                             </>
                           )}
-                          {appointment.status === 'pending' && (
+                          {appointment.status === "pending" && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => updateStatus.mutate({ id: appointment.id, status: 'confirmed' })}
+                              onClick={() =>
+                                updateStatus.mutate({
+                                  id: appointment.id,
+                                  status: "confirmed",
+                                })
+                              }
                               title="Confirmar"
                             >
                               <CheckCircle2 className="w-4 h-4 text-blue-600" />
                             </Button>
                           )}
-                          {(appointment.status === 'pending' || appointment.status === 'confirmed') && (
+                          {(appointment.status === "pending" ||
+                            appointment.status === "confirmed") && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => updateStatus.mutate({ id: appointment.id, status: 'cancelled' })}
+                              onClick={() =>
+                                updateStatus.mutate({
+                                  id: appointment.id,
+                                  status: "cancelled",
+                                })
+                              }
                               title="Cancelar"
                             >
                               <XCircle className="w-4 h-4 text-red-600" />
                             </Button>
                           )}
-                          {appointment.status === 'confirmed' && (
+                          {appointment.status === "confirmed" && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => updateStatus.mutate({ id: appointment.id, status: 'completed' })}
+                              onClick={() =>
+                                updateStatus.mutate({
+                                  id: appointment.id,
+                                  status: "completed",
+                                })
+                              }
                               title="Marcar como realizada"
                             >
                               <CheckCircle2 className="w-4 h-4 text-blue-600" />
@@ -290,12 +344,17 @@ export default function AdminConsultas() {
       </Card>
 
       {/* Appointment Details Dialog */}
-      <Dialog open={!!selectedAppointment} onOpenChange={() => setSelectedAppointment(null)}>
+      <Dialog
+        open={!!selectedAppointment}
+        onOpenChange={() => setSelectedAppointment(null)}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-serif">Detalhes da Consulta</DialogTitle>
+            <DialogTitle className="text-xl font-serif">
+              Detalhes da Consulta
+            </DialogTitle>
           </DialogHeader>
-          
+
           {appointmentDetails && (
             <div className="space-y-6">
               {/* Patient Info */}
@@ -307,23 +366,31 @@ export default function AdminConsultas() {
                 <div className="grid grid-cols-2 gap-4 bg-muted/50 p-4 rounded-lg">
                   <div>
                     <p className="text-sm text-muted-foreground">Nome</p>
-                    <p className="font-medium">{appointmentDetails.patient.name}</p>
+                    <p className="font-medium">
+                      {appointmentDetails.patient.name}
+                    </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">CPF</p>
-                    <p className="font-medium">{appointmentDetails.patient.cpf}</p>
+                    <p className="font-medium">
+                      {appointmentDetails.patient.cpf}
+                    </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
                       <Mail className="w-3 h-3" /> Email
                     </p>
-                    <p className="font-medium">{appointmentDetails.patient.email}</p>
+                    <p className="font-medium">
+                      {appointmentDetails.patient.email}
+                    </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
                       <Phone className="w-3 h-3" /> Telefone
                     </p>
-                    <p className="font-medium">{appointmentDetails.patient.phone}</p>
+                    <p className="font-medium">
+                      {appointmentDetails.patient.phone}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -338,21 +405,34 @@ export default function AdminConsultas() {
                   <div>
                     <p className="text-sm text-muted-foreground">Data</p>
                     <p className="font-medium">
-                      {format(new Date(appointmentDetails.appointment.appointmentDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                      {format(
+                        new Date(
+                          appointmentDetails.appointment.appointmentDate
+                        ),
+                        "dd 'de' MMMM 'de' yyyy",
+                        { locale: ptBR }
+                      )}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Horário</p>
-                    <p className="font-medium">{appointmentDetails.appointment.appointmentTime.slice(0, 5)}</p>
+                    <p className="font-medium">
+                      {appointmentDetails.appointment.appointmentTime.slice(
+                        0,
+                        5
+                      )}
+                    </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Status</p>
                     {getStatusBadge(appointmentDetails.appointment.status)}
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Link da Sala</p>
+                    <p className="text-sm text-muted-foreground">
+                      Link da Sala
+                    </p>
                     {appointmentDetails.appointment.meetingLink ? (
-                      <a 
+                      <a
                         href={appointmentDetails.appointment.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -361,13 +441,17 @@ export default function AdminConsultas() {
                         Acessar videochamada
                       </a>
                     ) : (
-                      <p className="text-sm text-muted-foreground">Não disponível</p>
+                      <p className="text-sm text-muted-foreground">
+                        Não disponível
+                      </p>
                     )}
                   </div>
                 </div>
                 {appointmentDetails.appointment.notes && (
                   <div className="bg-muted/50 p-4 rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Observações</p>
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Observações
+                    </p>
                     <p>{appointmentDetails.appointment.notes}</p>
                   </div>
                 )}
@@ -382,20 +466,27 @@ export default function AdminConsultas() {
                 {tcle ? (
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm text-muted-foreground mb-2">
-                      Assinado em {format(new Date(tcle.signedAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                      Assinado em{" "}
+                      {format(
+                        new Date(tcle.signedAt),
+                        "dd/MM/yyyy 'às' HH:mm",
+                        { locale: ptBR }
+                      )}
                     </p>
                     {tcle.signatureData && (
                       <div className="bg-white p-2 rounded border">
-                        <img 
-                          src={tcle.signatureData} 
-                          alt="Assinatura" 
+                        <img
+                          src={tcle.signatureData}
+                          alt="Assinatura"
                           className="max-h-20"
                         />
                       </div>
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">TCLE não assinado</p>
+                  <p className="text-sm text-muted-foreground">
+                    TCLE não assinado
+                  </p>
                 )}
               </div>
 
@@ -417,7 +508,9 @@ export default function AdminConsultas() {
                       >
                         <FileText className="w-4 h-4 text-primary" />
                         <span className="flex-1">{doc.fileName}</span>
-                        <span className="text-xs text-muted-foreground">{doc.documentType}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {doc.documentType}
+                        </span>
                       </a>
                     ))}
                   </div>

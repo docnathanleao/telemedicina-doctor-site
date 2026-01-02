@@ -12,15 +12,18 @@ import { createHash } from "crypto";
 
 // Admin procedure - only allows admin users
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (ctx.user.role !== 'admin') {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso restrito a administradores' });
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Acesso restrito a administradores",
+    });
   }
   return next({ ctx });
 });
 
 export const appRouter = router({
   system: systemRouter,
-  
+
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -33,44 +36,46 @@ export const appRouter = router({
   // Patient routes (public for booking)
   patient: router({
     create: publicProcedure
-      .input(z.object({
-        name: z.string().min(2),
-        email: z.string().email(),
-        phone: z.string().min(10),
-        cpf: z.string().min(11),
-        birthDate: z.string().optional(),
-        address: z.string().optional(),
-      }))
+      .input(
+        z.object({
+          name: z.string().min(2),
+          email: z.string().email(),
+          phone: z.string().min(10),
+          cpf: z.string().optional(),
+          birthDate: z.string().optional(),
+          address: z.string().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
-        // Check if patient already exists by CPF
-        const existingPatient = await db.getPatientByCpf(input.cpf);
+        // Check if patient already exists by email
+        const existingPatient = await db.getPatientByEmail(input.email);
         if (existingPatient) {
           return { id: existingPatient.id, existing: true };
         }
-        
+
         const id = await db.createPatient({
           ...input,
           birthDate: input.birthDate ? new Date(input.birthDate) : undefined,
         });
         return { id, existing: false };
       }),
-    
+
     getByEmail: publicProcedure
       .input(z.object({ email: z.string().email() }))
       .query(async ({ input }) => {
         return db.getPatientByEmail(input.email);
       }),
-    
+
     getByCpf: publicProcedure
       .input(z.object({ cpf: z.string() }))
       .query(async ({ input }) => {
         return db.getPatientByCpf(input.cpf);
       }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllPatients();
     }),
-    
+
     getById: adminProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
@@ -81,70 +86,74 @@ export const appRouter = router({
   // Appointment routes
   appointment: router({
     create: publicProcedure
-      .input(z.object({
-        patientId: z.number(),
-        appointmentDate: z.string(),
-        appointmentTime: z.string(),
-        notes: z.string().optional(),
-      }))
+      .input(
+        z.object({
+          patientId: z.number(),
+          appointmentDate: z.string(),
+          appointmentTime: z.string(),
+          notes: z.string().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         // Generate unique meeting link
         const meetingId = nanoid(10);
         const meetingLink = `https://meet.jit.si/telemedicina-${meetingId}`;
-        
+
         const id = await db.createAppointment({
           ...input,
           appointmentDate: new Date(input.appointmentDate),
           meetingLink,
-          status: 'pending',
+          status: "pending",
         });
-        
+
         // Notify doctor about new appointment
         const patient = await db.getPatientById(input.patientId);
         await notifyOwner({
-          title: '🗓️ Nova Consulta Agendada',
-          content: `Paciente: ${patient?.name || 'N/A'}\nData: ${input.appointmentDate}\nHorário: ${input.appointmentTime}\n\nAcesse o painel para confirmar.`,
+          title: "🗓️ Nova Consulta Agendada",
+          content: `Paciente: ${patient?.name || "N/A"}\nData: ${input.appointmentDate}\nHorário: ${input.appointmentTime}\n\nAcesse o painel para confirmar.`,
         });
-        
+
         return { id, meetingLink };
       }),
-    
+
     getById: publicProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         return db.getAppointmentWithPatient(input.id);
       }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllAppointmentsWithPatients();
     }),
-    
+
     getByDate: adminProcedure
       .input(z.object({ date: z.string() }))
       .query(async ({ input }) => {
         return db.getAppointmentsByDate(input.date);
       }),
-    
+
     getByDateRange: adminProcedure
       .input(z.object({ startDate: z.string(), endDate: z.string() }))
       .query(async ({ input }) => {
         return db.getAppointmentsByDateRange(input.startDate, input.endDate);
       }),
-    
+
     getUpcoming: adminProcedure.query(async () => {
       return db.getUpcomingAppointments();
     }),
-    
+
     updateStatus: adminProcedure
-      .input(z.object({
-        id: z.number(),
-        status: z.enum(['pending', 'confirmed', 'completed', 'cancelled']),
-      }))
+      .input(
+        z.object({
+          id: z.number(),
+          status: z.enum(["pending", "confirmed", "completed", "cancelled"]),
+        })
+      )
       .mutation(async ({ input }) => {
         await db.updateAppointment(input.id, { status: input.status });
         return { success: true };
       }),
-    
+
     markWhatsappSent: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -156,19 +165,24 @@ export const appRouter = router({
   // TCLE routes
   tcle: router({
     create: publicProcedure
-      .input(z.object({
-        patientId: z.number(),
-        appointmentId: z.number(),
-        signatureData: z.string(), // Base64 signature
-        ipAddress: z.string().optional(),
-        userAgent: z.string().optional(),
-      }))
+      .input(
+        z.object({
+          patientId: z.number(),
+          appointmentId: z.number(),
+          signatureData: z.string(), // Base64 signature
+          ipAddress: z.string().optional(),
+          userAgent: z.string().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         // Upload signature to S3
-        const signatureBuffer = Buffer.from(input.signatureData.split(',')[1] || input.signatureData, 'base64');
+        const signatureBuffer = Buffer.from(
+          input.signatureData.split(",")[1] || input.signatureData,
+          "base64"
+        );
         const fileKey = `tcle/${input.patientId}/${input.appointmentId}-${Date.now()}.png`;
-        const { url } = await storagePut(fileKey, signatureBuffer, 'image/png');
-        
+        const { url } = await storagePut(fileKey, signatureBuffer, "image/png");
+
         const id = await db.createTcle({
           patientId: input.patientId,
           appointmentId: input.appointmentId,
@@ -178,19 +192,21 @@ export const appRouter = router({
           ipAddress: input.ipAddress,
           userAgent: input.userAgent,
         });
-        
+
         // Update appointment status to confirmed after TCLE signature
-        await db.updateAppointment(input.appointmentId, { status: 'confirmed' });
-        
+        await db.updateAppointment(input.appointmentId, {
+          status: "confirmed",
+        });
+
         return { id, documentUrl: url };
       }),
-    
+
     getByAppointment: adminProcedure
       .input(z.object({ appointmentId: z.number() }))
       .query(async ({ input }) => {
         return db.getTcleByAppointmentId(input.appointmentId);
       }),
-    
+
     getByPatient: adminProcedure
       .input(z.object({ patientId: z.number() }))
       .query(async ({ input }) => {
@@ -201,20 +217,25 @@ export const appRouter = router({
   // Medical documents routes
   document: router({
     upload: publicProcedure
-      .input(z.object({
-        patientId: z.number(),
-        appointmentId: z.number().optional(),
-        documentType: z.enum(['exam', 'prescription', 'report', 'other']),
-        fileName: z.string(),
-        fileData: z.string(), // Base64 file data
-        mimeType: z.string(),
-        description: z.string().optional(),
-      }))
+      .input(
+        z.object({
+          patientId: z.number(),
+          appointmentId: z.number().optional(),
+          documentType: z.enum(["exam", "prescription", "report", "other"]),
+          fileName: z.string(),
+          fileData: z.string(), // Base64 file data
+          mimeType: z.string(),
+          description: z.string().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
-        const fileBuffer = Buffer.from(input.fileData.split(',')[1] || input.fileData, 'base64');
+        const fileBuffer = Buffer.from(
+          input.fileData.split(",")[1] || input.fileData,
+          "base64"
+        );
         const fileKey = `documents/${input.patientId}/${Date.now()}-${input.fileName}`;
         const { url } = await storagePut(fileKey, fileBuffer, input.mimeType);
-        
+
         const id = await db.createMedicalDocument({
           patientId: input.patientId,
           appointmentId: input.appointmentId,
@@ -226,22 +247,22 @@ export const appRouter = router({
           fileSize: fileBuffer.length,
           description: input.description,
         });
-        
+
         return { id, fileUrl: url };
       }),
-    
+
     getByPatient: adminProcedure
       .input(z.object({ patientId: z.number() }))
       .query(async ({ input }) => {
         return db.getMedicalDocumentsByPatientId(input.patientId);
       }),
-    
+
     getByAppointment: adminProcedure
       .input(z.object({ appointmentId: z.number() }))
       .query(async ({ input }) => {
         return db.getMedicalDocumentsByAppointmentId(input.appointmentId);
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -253,39 +274,43 @@ export const appRouter = router({
   // Doctor availability routes
   availability: router({
     create: adminProcedure
-      .input(z.object({
-        dayOfWeek: z.number().min(0).max(6),
-        startTime: z.string(),
-        endTime: z.string(),
-      }))
+      .input(
+        z.object({
+          dayOfWeek: z.number().min(0).max(6),
+          startTime: z.string(),
+          endTime: z.string(),
+        })
+      )
       .mutation(async ({ input }) => {
         const id = await db.createAvailability(input);
         return { id };
       }),
-    
+
     getAll: publicProcedure.query(async () => {
       return db.getAllAvailability();
     }),
-    
+
     getByDay: publicProcedure
       .input(z.object({ dayOfWeek: z.number() }))
       .query(async ({ input }) => {
         return db.getAvailabilityByDay(input.dayOfWeek);
       }),
-    
+
     update: adminProcedure
-      .input(z.object({
-        id: z.number(),
-        startTime: z.string().optional(),
-        endTime: z.string().optional(),
-        isActive: z.boolean().optional(),
-      }))
+      .input(
+        z.object({
+          id: z.number(),
+          startTime: z.string().optional(),
+          endTime: z.string().optional(),
+          isActive: z.boolean().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         const { id, ...data } = input;
         await db.updateAvailability(id, data);
         return { success: true };
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -297,13 +322,15 @@ export const appRouter = router({
   // Blocked dates routes
   blockedDate: router({
     create: adminProcedure
-      .input(z.object({
-        blockedDate: z.string(),
-        startTime: z.string().optional(),
-        endTime: z.string().optional(),
-        reason: z.string().optional(),
-        isFullDay: z.boolean().default(true),
-      }))
+      .input(
+        z.object({
+          blockedDate: z.string(),
+          startTime: z.string().optional(),
+          endTime: z.string().optional(),
+          reason: z.string().optional(),
+          isFullDay: z.boolean().default(true),
+        })
+      )
       .mutation(async ({ input }) => {
         const id = await db.createBlockedDate({
           ...input,
@@ -311,17 +338,17 @@ export const appRouter = router({
         });
         return { id };
       }),
-    
+
     getAll: publicProcedure.query(async () => {
       return db.getAllBlockedDates();
     }),
-    
+
     getByRange: publicProcedure
       .input(z.object({ startDate: z.string(), endDate: z.string() }))
       .query(async ({ input }) => {
         return db.getBlockedDatesByRange(input.startDate, input.endDate);
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -333,47 +360,49 @@ export const appRouter = router({
   // Blog routes
   blog: router({
     create: adminProcedure
-      .input(z.object({
-        title: z.string().min(1),
-        content: z.string().min(1),
-        excerpt: z.string().optional(),
-        coverImage: z.string().optional(),
-        category: z.string().optional(),
-        tags: z.string().optional(),
-        status: z.enum(['draft', 'published']).default('draft'),
-      }))
+      .input(
+        z.object({
+          title: z.string().min(1),
+          content: z.string().min(1),
+          excerpt: z.string().optional(),
+          coverImage: z.string().optional(),
+          category: z.string().optional(),
+          tags: z.string().optional(),
+          status: z.enum(["draft", "published"]).default("draft"),
+        })
+      )
       .mutation(async ({ ctx, input }) => {
         const slug = input.title
           .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, '');
-        
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "");
+
         const id = await db.createBlogPost({
           ...input,
           slug: `${slug}-${nanoid(6)}`,
           authorId: ctx.user.id,
-          publishedAt: input.status === 'published' ? new Date() : undefined,
+          publishedAt: input.status === "published" ? new Date() : undefined,
         });
-        
+
         return { id };
       }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllBlogPosts();
     }),
-    
+
     getPublished: publicProcedure.query(async () => {
       return db.getPublishedBlogPosts();
     }),
-    
+
     getById: adminProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         return db.getBlogPostById(input.id);
       }),
-    
+
     getBySlug: publicProcedure
       .input(z.object({ slug: z.string() }))
       .query(async ({ input }) => {
@@ -383,33 +412,35 @@ export const appRouter = router({
         }
         return post;
       }),
-    
+
     update: adminProcedure
-      .input(z.object({
-        id: z.number(),
-        title: z.string().optional(),
-        content: z.string().optional(),
-        excerpt: z.string().optional(),
-        coverImage: z.string().optional(),
-        category: z.string().optional(),
-        tags: z.string().optional(),
-        status: z.enum(['draft', 'published']).optional(),
-      }))
+      .input(
+        z.object({
+          id: z.number(),
+          title: z.string().optional(),
+          content: z.string().optional(),
+          excerpt: z.string().optional(),
+          coverImage: z.string().optional(),
+          category: z.string().optional(),
+          tags: z.string().optional(),
+          status: z.enum(["draft", "published"]).optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         const { id, ...data } = input;
-        
+
         // If publishing for the first time, set publishedAt
-        if (data.status === 'published') {
+        if (data.status === "published") {
           const existing = await db.getBlogPostById(id);
           if (existing && !existing.publishedAt) {
             (data as any).publishedAt = new Date();
           }
         }
-        
+
         await db.updateBlogPost(id, data);
         return { success: true };
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -432,14 +463,14 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return db.getSetting(input.key);
       }),
-    
+
     set: adminProcedure
       .input(z.object({ key: z.string(), value: z.string() }))
       .mutation(async ({ input }) => {
         await db.setSetting(input.key, input.value);
         return { success: true };
       }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllSettings();
     }),
@@ -448,40 +479,44 @@ export const appRouter = router({
   // FAQ routes
   faq: router({
     create: adminProcedure
-      .input(z.object({
-        question: z.string().min(1),
-        answer: z.string().min(1),
-        category: z.string().optional(),
-        order: z.number().optional(),
-      }))
+      .input(
+        z.object({
+          question: z.string().min(1),
+          answer: z.string().min(1),
+          category: z.string().optional(),
+          order: z.number().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         const id = await db.createFaq(input);
         return { id };
       }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllFaqs();
     }),
-    
+
     getActive: publicProcedure.query(async () => {
       return db.getActiveFaqs();
     }),
-    
+
     update: adminProcedure
-      .input(z.object({
-        id: z.number(),
-        question: z.string().optional(),
-        answer: z.string().optional(),
-        category: z.string().optional(),
-        order: z.number().optional(),
-        isActive: z.boolean().optional(),
-      }))
+      .input(
+        z.object({
+          id: z.number(),
+          question: z.string().optional(),
+          answer: z.string().optional(),
+          category: z.string().optional(),
+          order: z.number().optional(),
+          isActive: z.boolean().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         const { id, ...data } = input;
         await db.updateFaq(id, data);
         return { success: true };
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -493,62 +528,67 @@ export const appRouter = router({
   // Reviews routes
   review: router({
     create: publicProcedure
-      .input(z.object({
-        patientId: z.number(),
-        appointmentId: z.number(),
-        rating: z.number().min(1).max(5),
-        comment: z.string().optional(),
-      }))
+      .input(
+        z.object({
+          patientId: z.number(),
+          appointmentId: z.number(),
+          rating: z.number().min(1).max(5),
+          comment: z.string().optional(),
+        })
+      )
       .mutation(async ({ input }) => {
         // Check if review already exists for this appointment
         const existing = await db.getReviewByAppointmentId(input.appointmentId);
         if (existing) {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Avaliação já enviada para esta consulta' });
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Avaliação já enviada para esta consulta",
+          });
         }
-        
+
         const id = await db.createReview(input);
-        
+
         // Notify doctor about new review
         await notifyOwner({
-          title: '⭐ Nova Avaliação Recebida',
-          content: `Um paciente deixou uma avaliação de ${input.rating} estrelas.\n\nComentário: ${input.comment || 'Sem comentário'}\n\nAcesse o painel para aprovar.`,
+          title: "⭐ Nova Avaliação Recebida",
+          content: `Um paciente deixou uma avaliação de ${input.rating} estrelas.\n\nComentário: ${input.comment || "Sem comentário"}\n\nAcesse o painel para aprovar.`,
         });
-        
+
         return { id };
       }),
-    
+
     getApproved: publicProcedure.query(async () => {
       return db.getApprovedReviews();
     }),
-    
+
     getAll: adminProcedure.query(async () => {
       return db.getAllReviewsWithPatients();
     }),
-    
+
     getStats: publicProcedure.query(async () => {
       return db.getReviewStats();
     }),
-    
+
     getByAppointment: publicProcedure
       .input(z.object({ appointmentId: z.number() }))
       .query(async ({ input }) => {
         return db.getReviewByAppointmentId(input.appointmentId);
       }),
-    
+
     approve: adminProcedure
       .input(z.object({ id: z.number(), isApproved: z.boolean() }))
       .mutation(async ({ input }) => {
         await db.updateReview(input.id, { isApproved: input.isApproved });
         return { success: true };
       }),
-    
+
     togglePublic: adminProcedure
       .input(z.object({ id: z.number(), isPublic: z.boolean() }))
       .mutation(async ({ input }) => {
         await db.updateReview(input.id, { isPublic: input.isPublic });
         return { success: true };
       }),
-    
+
     delete: adminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
@@ -562,30 +602,35 @@ export const appRouter = router({
     sendReminder: adminProcedure
       .input(z.object({ appointmentId: z.number() }))
       .mutation(async ({ input }) => {
-        const appointmentData = await db.getAppointmentWithPatient(input.appointmentId);
+        const appointmentData = await db.getAppointmentWithPatient(
+          input.appointmentId
+        );
         if (!appointmentData) {
-          throw new TRPCError({ code: 'NOT_FOUND', message: 'Consulta não encontrada' });
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Consulta não encontrada",
+          });
         }
-        
+
         const { appointment, patient } = appointmentData;
-        
+
         // Create reminder record
         const reminderId = await db.createEmailReminder({
           appointmentId: input.appointmentId,
-          reminderType: '24h',
-          status: 'sent',
+          reminderType: "24h",
+          status: "sent",
         });
-        
+
         // Mark appointment as reminder sent
         await db.updateAppointment(input.appointmentId, { reminderSent: true });
-        
+
         return { success: true, reminderId };
       }),
-    
+
     getPending: adminProcedure.query(async () => {
       return db.getAppointmentsNeedingReminder();
     }),
-    
+
     getByAppointment: adminProcedure
       .input(z.object({ appointmentId: z.number() }))
       .query(async ({ input }) => {
@@ -596,48 +641,61 @@ export const appRouter = router({
   // Patient authentication routes
   patientAuth: router({
     login: publicProcedure
-      .input(z.object({
-        email: z.string().email(),
-        password: z.string().min(6),
-      }))
+      .input(
+        z.object({
+          email: z.string().email(),
+          password: z.string().min(6),
+        })
+      )
       .mutation(async ({ input }) => {
         const patient = await db.getPatientByEmail(input.email);
         if (!patient || !patient.passwordHash) {
-          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Email ou senha inválidos' });
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Email ou senha inválidos",
+          });
         }
-        
+
         const passwordHash = hashPassword(input.password);
         if (passwordHash !== patient.passwordHash) {
-          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Email ou senha inválidos' });
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Email ou senha inválidos",
+          });
         }
-        
+
         await db.updatePatientLastLogin(patient.id);
-        
-        return { 
-          success: true, 
+
+        return {
+          success: true,
           patient: {
             id: patient.id,
             name: patient.name,
             email: patient.email,
             phone: patient.phone,
-          }
+          },
         };
       }),
-    
+
     setPassword: publicProcedure
-      .input(z.object({
-        email: z.string().email(),
-        password: z.string().min(6),
-      }))
+      .input(
+        z.object({
+          email: z.string().email(),
+          password: z.string().min(6),
+        })
+      )
       .mutation(async ({ input }) => {
         const patient = await db.getPatientByEmail(input.email);
         if (!patient) {
-          throw new TRPCError({ code: 'NOT_FOUND', message: 'Paciente não encontrado' });
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Paciente não encontrado",
+          });
         }
-        
+
         const passwordHash = hashPassword(input.password);
         await db.updatePatientPassword(patient.id, passwordHash);
-        
+
         return { success: true };
       }),
   }),
@@ -647,5 +705,5 @@ export type AppRouter = typeof appRouter;
 
 // Helper function
 function hashPassword(password: string): string {
-  return createHash('sha256').update(password).digest('hex');
+  return createHash("sha256").update(password).digest("hex");
 }

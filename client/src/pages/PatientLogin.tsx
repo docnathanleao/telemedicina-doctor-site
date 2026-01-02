@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link, useLocation } from "wouter";
@@ -41,9 +47,11 @@ export default function PatientLogin() {
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
+            <span className="font-serif text-xl font-semibold text-foreground">
+              Dr. Nathan L. G. Leão
+            </span>
           </Link>
-          
+
           <Link href="/">
             <Button variant="ghost" size="sm">
               Voltar ao Início
@@ -62,9 +70,12 @@ export default function PatientLogin() {
                   <LogIn className="w-8 h-8 text-white" />
                 </div>
               </div>
-              <CardTitle className="text-2xl font-serif">Acesso do Paciente</CardTitle>
+              <CardTitle className="text-2xl font-serif">
+                Acesso do Paciente
+              </CardTitle>
               <CardDescription>
-                Faça login com suas credenciais para acessar sua página de atendimento
+                Faça login com suas credenciais para acessar sua página de
+                atendimento
               </CardDescription>
             </CardHeader>
 
@@ -84,7 +95,7 @@ export default function PatientLogin() {
                     type="email"
                     placeholder="seu@email.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={e => setEmail(e.target.value)}
                     required
                     disabled={isLoading}
                   />
@@ -98,7 +109,7 @@ export default function PatientLogin() {
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={e => setPassword(e.target.value)}
                       required
                       disabled={isLoading}
                     />
@@ -146,7 +157,9 @@ export default function PatientLogin() {
           <Card className="mt-6 border-0 elegant-shadow bg-primary/5">
             <CardContent className="p-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">💡 Dica:</span> Você recebeu suas credenciais de login por WhatsApp após agendar uma consulta.
+                <span className="font-semibold text-foreground">💡 Dica:</span>{" "}
+                Você recebeu suas credenciais de login por WhatsApp após agendar
+                uma consulta.
               </p>
             </CardContent>
           </Card>

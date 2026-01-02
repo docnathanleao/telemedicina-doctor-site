@@ -9,7 +9,10 @@ type CookieCall = {
 
 type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
 
-function createAdminContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] } {
+function createAdminContext(): {
+  ctx: TrpcContext;
+  clearedCookies: CookieCall[];
+} {
   const clearedCookies: CookieCall[] = [];
 
   const user: AuthenticatedUser = {
@@ -59,7 +62,7 @@ describe("FAQ Router", () => {
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.faq.getActive();
-    
+
     expect(Array.isArray(result)).toBe(true);
   });
 
@@ -79,7 +82,7 @@ describe("Review Router", () => {
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.review.getApproved();
-    
+
     expect(Array.isArray(result)).toBe(true);
   });
 
@@ -88,7 +91,7 @@ describe("Review Router", () => {
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.review.getStats();
-    
+
     expect(result).toHaveProperty("totalReviews");
     expect(result).toHaveProperty("approvedReviews");
     expect(result).toHaveProperty("averageRating");

@@ -1,23 +1,27 @@
 # Telemedicina - TODO
 
 ## Estrutura Base
+
 - [x] Configurar esquema do banco de dados (pacientes, consultas, TCLE, blog, disponibilidade)
 - [x] Implementar design system elegante com tema claro/escuro
 - [x] Criar estrutura de navegação e layout
 
 ## Sistema de Agendamento
+
 - [x] Formulário de dados do paciente (nome, email, telefone, CPF)
 - [x] Seleção de data e horário disponível
 - [x] Integração com calendário de disponibilidade do médico
 - [x] Validação de horários já ocupados
 
 ## TCLE (Termo de Consentimento)
+
 - [x] Formulário de TCLE com texto completo
 - [x] Sistema de assinatura digital do paciente
 - [x] Upload e armazenamento seguro do TCLE assinado
 - [x] Visualização do TCLE pelo médico
 
 ## Painel Administrativo (Médico)
+
 - [x] Dashboard com visão geral das consultas
 - [x] Lista de consultas agendadas com filtros
 - [x] Visualização detalhada de cada paciente
@@ -25,6 +29,7 @@
 - [x] Visualização de documentos e TCLEs
 
 ## Sistema de Blog
+
 - [x] Criação de artigos médicos
 - [x] Edição de artigos existentes
 - [x] Publicação/despublicação de artigos
@@ -32,40 +37,46 @@
 - [x] Página individual de artigo
 
 ## Calendário e Disponibilidade
+
 - [x] Calendário visual para o médico
 - [x] Configuração de horários disponíveis
 - [x] Visualização de horários ocupados
 - [x] Bloqueio de datas/horários específicos
 
 ## Videochamada
+
 - [x] Geração de link único para cada consulta (Jitsi Meet)
 - [x] Integração com sala virtual (Jitsi Meet)
 - [x] Botão de acesso direto à videochamada
 
 ## Notificações e Alertas
+
 - [x] Envio de confirmação via WhatsApp com link da consulta
 - [x] Alerta ao médico quando novo paciente agenda
 - [ ] Lembrete automático no dia da consulta (futuro)
 
 ## Upload de Documentos
+
 - [x] Upload de exames pelo paciente
 - [x] Upload de documentos médicos
 - [x] Armazenamento seguro no S3
 - [x] Visualização de documentos pelo médico
 
 ## Segurança
+
 - [x] Autenticação do médico (admin)
 - [x] Proteção de dados sensíveis
 - [x] Armazenamento seguro de documentos no S3
 
 ## Novas Funcionalidades (Solicitadas)
+
 - [x] Seção de Perguntas Frequentes (FAQ) na página inicial
 - [x] Sistema de avaliações para pacientes deixarem feedback
 - [x] Lembretes automáticos por email antes das consultas
 - [x] Personalizar site com nome Dr. Nathan L. G. Leão
 
-
 ## Refatoração de Autenticação (Novo Fluxo)
+
 - [x] Atualizar schema para adicionar tabela de senhas de pacientes
 - [x] Refatorar agendamento para criar conta automaticamente com email
 - [x] Gerar senhas aleatórias para pacientes

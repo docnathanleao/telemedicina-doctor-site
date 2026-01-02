@@ -34,7 +34,7 @@ function Router() {
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/avaliar/:appointmentId" component={Avaliar} />
-      
+
       {/* Admin routes */}
       <Route path="/admin">
         <AdminLayout>
@@ -76,11 +76,11 @@ function Router() {
           <AdminLembretes />
         </AdminLayout>
       </Route>
-      
+
       {/* Patient Routes */}
       <Route path="/patient/login" component={PatientLogin} />
       <Route path="/patient/dashboard" component={PatientDashboard} />
-      
+
       {/* 404 */}
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

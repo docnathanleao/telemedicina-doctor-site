@@ -17,23 +17,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { 
-  Search, 
+import {
+  Search,
   User,
   Phone,
   Mail,
   Calendar,
   FileText,
   Eye,
-  MapPin
+  MapPin,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function AdminPacientes() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedPatient, setSelectedPatient] = useState<number | null>(null);
-  
+
   const { data: patients, isLoading } = trpc.patient.getAll.useQuery();
   const { data: patientDetails } = trpc.patient.getById.useQuery(
     { id: selectedPatient! },
@@ -48,20 +48,26 @@ export default function AdminPacientes() {
     { enabled: !!selectedPatient }
   );
 
-  const filteredPatients = patients?.filter(patient => {
-    const matchesSearch = !searchTerm || 
-      patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.cpf.includes(searchTerm) ||
-      patient.phone.includes(searchTerm);
-    return matchesSearch;
-  }) || [];
+  const filteredPatients =
+    patients?.filter(patient => {
+      const matchesSearch =
+        !searchTerm ||
+        patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (patient.cpf && patient.cpf.includes(searchTerm)) ||
+        patient.phone.includes(searchTerm);
+      return matchesSearch;
+    }) || [];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-serif font-bold text-foreground">Pacientes</h1>
-        <p className="text-muted-foreground">Visualize todos os pacientes cadastrados</p>
+        <h1 className="text-3xl font-serif font-bold text-foreground">
+          Pacientes
+        </h1>
+        <p className="text-muted-foreground">
+          Visualize todos os pacientes cadastrados
+        </p>
       </div>
 
       {/* Search */}
@@ -70,9 +76,9 @@ export default function AdminPacientes() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por nome, email, CPF ou telefone..."
+              placeholder="Buscar por nome, email ou telefone..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -92,14 +98,13 @@ export default function AdminPacientes() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Paciente</TableHead>
-                    <TableHead>CPF</TableHead>
                     <TableHead>Telefone</TableHead>
                     <TableHead>Cadastrado em</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredPatients.map((patient) => (
+                  {filteredPatients.map(patient => (
                     <TableRow key={patient.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -110,14 +115,17 @@ export default function AdminPacientes() {
                           </div>
                           <div>
                             <p className="font-medium">{patient.name}</p>
-                            <p className="text-sm text-muted-foreground">{patient.email}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {patient.email}
+                            </p>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{patient.cpf}</TableCell>
                       <TableCell>{patient.phone}</TableCell>
                       <TableCell>
-                        {format(new Date(patient.createdAt), "dd/MM/yyyy", { locale: ptBR })}
+                        {format(new Date(patient.createdAt), "dd/MM/yyyy", {
+                          locale: ptBR,
+                        })}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
@@ -143,12 +151,17 @@ export default function AdminPacientes() {
       </Card>
 
       {/* Patient Details Dialog */}
-      <Dialog open={!!selectedPatient} onOpenChange={() => setSelectedPatient(null)}>
+      <Dialog
+        open={!!selectedPatient}
+        onOpenChange={() => setSelectedPatient(null)}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-serif">Detalhes do Paciente</DialogTitle>
+            <DialogTitle className="text-xl font-serif">
+              Detalhes do Paciente
+            </DialogTitle>
           </DialogHeader>
-          
+
           {patientDetails && (
             <div className="space-y-6">
               {/* Patient Info */}
@@ -159,12 +172,10 @@ export default function AdminPacientes() {
                 </h3>
                 <div className="grid grid-cols-2 gap-4 bg-muted/50 p-4 rounded-lg">
                   <div>
-                    <p className="text-sm text-muted-foreground">Nome Completo</p>
+                    <p className="text-sm text-muted-foreground">
+                      Nome Completo
+                    </p>
                     <p className="font-medium">{patientDetails.name}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">CPF</p>
-                    <p className="font-medium">{patientDetails.cpf}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
@@ -184,18 +195,15 @@ export default function AdminPacientes() {
                         <Calendar className="w-3 h-3" /> Data de Nascimento
                       </p>
                       <p className="font-medium">
-                        {format(new Date(patientDetails.birthDate), "dd/MM/yyyy", { locale: ptBR })}
+                        {format(
+                          new Date(patientDetails.birthDate),
+                          "dd/MM/yyyy",
+                          { locale: ptBR }
+                        )}
                       </p>
                     </div>
                   )}
-                  {patientDetails.address && (
-                    <div>
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
-                        <MapPin className="w-3 h-3" /> Endereço
-                      </p>
-                      <p className="font-medium">{patientDetails.address}</p>
-                    </div>
-                  )}
+
                 </div>
               </div>
 
@@ -211,9 +219,16 @@ export default function AdminPacientes() {
                       <div key={tcle.id} className="bg-muted/50 p-4 rounded-lg">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-medium">Consulta #{tcle.appointmentId}</p>
+                            <p className="font-medium">
+                              Consulta #{tcle.appointmentId}
+                            </p>
                             <p className="text-sm text-muted-foreground">
-                              Assinado em {format(new Date(tcle.signedAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                              Assinado em{" "}
+                              {format(
+                                new Date(tcle.signedAt),
+                                "dd/MM/yyyy 'às' HH:mm",
+                                { locale: ptBR }
+                              )}
                             </p>
                           </div>
                           {tcle.documentUrl && (
@@ -231,7 +246,9 @@ export default function AdminPacientes() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Nenhum TCLE assinado</p>
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum TCLE assinado
+                  </p>
                 )}
               </div>
 
@@ -255,14 +272,19 @@ export default function AdminPacientes() {
                         <div className="flex-1">
                           <p className="font-medium">{doc.fileName}</p>
                           <p className="text-xs text-muted-foreground">
-                            {doc.documentType} • {format(new Date(doc.createdAt), "dd/MM/yyyy", { locale: ptBR })}
+                            {doc.documentType} •{" "}
+                            {format(new Date(doc.createdAt), "dd/MM/yyyy", {
+                              locale: ptBR,
+                            })}
                           </p>
                         </div>
                       </a>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Nenhum documento enviado</p>
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum documento enviado
+                  </p>
                 )}
               </div>
             </div>

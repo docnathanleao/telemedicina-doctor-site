@@ -21,11 +21,11 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { 
-  LayoutDashboard, 
-  LogOut, 
-  PanelLeft, 
-  Users, 
+import {
+  LayoutDashboard,
+  LogOut,
+  PanelLeft,
+  Users,
   Calendar,
   FileText,
   Clock,
@@ -33,11 +33,11 @@ import {
   Home,
   Star,
   HelpCircle,
-  Mail
+  Mail,
 } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation, Link } from "wouter";
-import { DashboardLayoutSkeleton } from '@/components/DashboardLayoutSkeleton';
+import { DashboardLayoutSkeleton } from "@/components/DashboardLayoutSkeleton";
 import { Button } from "@/components/ui/button";
 
 const DOCTOR_NAME = "Dr. Nathan L. G. Leão";
@@ -74,7 +74,7 @@ export default function AdminLayout({
   }, [sidebarWidth]);
 
   if (loading) {
-    return <DashboardLayoutSkeleton />
+    return <DashboardLayoutSkeleton />;
   }
 
   if (!user) {
@@ -89,7 +89,8 @@ export default function AdminLayout({
               Painel Administrativo
             </h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
-              Faça login para acessar o painel de gerenciamento da sua clínica virtual.
+              Faça login para acessar o painel de gerenciamento da sua clínica
+              virtual.
             </p>
           </div>
           <Button
@@ -113,7 +114,7 @@ export default function AdminLayout({
   }
 
   // Check if user is admin
-  if (user.role !== 'admin') {
+  if (user.role !== "admin") {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full text-center">
@@ -259,7 +260,7 @@ function AdminLayoutContent({
                 );
               })}
             </SidebarMenu>
-            
+
             {/* Link to public site */}
             <div className="px-2 py-4 mt-auto">
               <Link href="/">

@@ -1,4 +1,14 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, date, time } from "drizzle-orm/mysql-core";
+import {
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  varchar,
+  boolean,
+  date,
+  time,
+} from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -26,9 +36,8 @@ export const patients = mysqlTable("patients", {
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull().unique(),
   phone: varchar("phone", { length: 20 }).notNull(),
-  cpf: varchar("cpf", { length: 14 }).notNull(),
+  cpf: varchar("cpf", { length: 14 }),
   birthDate: date("birthDate"),
-  address: text("address"),
   passwordHash: varchar("passwordHash", { length: 255 }),
   isPasswordSet: boolean("isPasswordSet").default(false).notNull(),
   lastLogin: timestamp("lastLogin"),
@@ -47,7 +56,14 @@ export const appointments = mysqlTable("appointments", {
   patientId: int("patientId").notNull(),
   appointmentDate: date("appointmentDate").notNull(),
   appointmentTime: time("appointmentTime").notNull(),
-  status: mysqlEnum("status", ["pending", "confirmed", "completed", "cancelled"]).default("pending").notNull(),
+  status: mysqlEnum("status", [
+    "pending",
+    "confirmed",
+    "completed",
+    "cancelled",
+  ])
+    .default("pending")
+    .notNull(),
   meetingLink: varchar("meetingLink", { length: 500 }),
   notes: text("notes"),
   whatsappSent: boolean("whatsappSent").default(false),
@@ -84,7 +100,14 @@ export const medicalDocuments = mysqlTable("medical_documents", {
   id: int("id").autoincrement().primaryKey(),
   patientId: int("patientId").notNull(),
   appointmentId: int("appointmentId"),
-  documentType: mysqlEnum("documentType", ["exam", "prescription", "report", "other"]).default("other").notNull(),
+  documentType: mysqlEnum("documentType", [
+    "exam",
+    "prescription",
+    "report",
+    "other",
+  ])
+    .default("other")
+    .notNull(),
   fileName: varchar("fileName", { length: 255 }).notNull(),
   fileUrl: varchar("fileUrl", { length: 500 }).notNull(),
   fileKey: varchar("fileKey", { length: 500 }).notNull(),
@@ -141,7 +164,9 @@ export const blogPosts = mysqlTable("blog_posts", {
   coverImage: varchar("coverImage", { length: 500 }),
   category: varchar("category", { length: 100 }),
   tags: text("tags"), // JSON array of tags
-  status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+  status: mysqlEnum("status", ["draft", "published"])
+    .default("draft")
+    .notNull(),
   publishedAt: timestamp("publishedAt"),
   authorId: int("authorId").notNull(),
   viewCount: int("viewCount").default(0),
@@ -165,7 +190,6 @@ export const settings = mysqlTable("settings", {
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = typeof settings.$inferInsert;
-
 
 /**
  * FAQ table - frequently asked questions
@@ -208,9 +232,15 @@ export type InsertReview = typeof reviews.$inferInsert;
 export const emailReminders = mysqlTable("email_reminders", {
   id: int("id").autoincrement().primaryKey(),
   appointmentId: int("appointmentId").notNull(),
-  reminderType: mysqlEnum("reminderType", ["24h", "1h", "confirmation"]).notNull(),
+  reminderType: mysqlEnum("reminderType", [
+    "24h",
+    "1h",
+    "confirmation",
+  ]).notNull(),
   sentAt: timestamp("sentAt").defaultNow().notNull(),
-  status: mysqlEnum("status", ["sent", "failed", "pending"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["sent", "failed", "pending"])
+    .default("pending")
+    .notNull(),
   errorMessage: text("errorMessage"),
 });
 

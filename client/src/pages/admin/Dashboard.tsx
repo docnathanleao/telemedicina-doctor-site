@@ -1,12 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { 
-  Users, 
-  Calendar, 
-  Clock, 
+import {
+  Users,
+  Calendar,
+  Clock,
   CheckCircle2,
   TrendingUp,
-  CalendarDays
+  CalendarDays,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -14,26 +14,37 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 
 export default function AdminDashboard() {
-  const { data: stats, isLoading: statsLoading } = trpc.dashboard.stats.useQuery();
+  const { data: stats, isLoading: statsLoading } =
+    trpc.dashboard.stats.useQuery();
   const { data: appointments } = trpc.appointment.getAll.useQuery();
-  
-  const todayAppointments = appointments?.filter(a => {
-    const today = new Date().toISOString().split('T')[0];
-    const appointmentDate = new Date(a.appointment.appointmentDate).toISOString().split('T')[0];
-    return appointmentDate === today;
-  }) || [];
 
-  const upcomingAppointments = appointments?.filter(a => {
-    const today = new Date();
-    const appointmentDate = new Date(a.appointment.appointmentDate);
-    return appointmentDate >= today && a.appointment.status !== 'cancelled';
-  }).slice(0, 5) || [];
+  const todayAppointments =
+    appointments?.filter(a => {
+      const today = new Date().toISOString().split("T")[0];
+      const appointmentDate = new Date(a.appointment.appointmentDate)
+        .toISOString()
+        .split("T")[0];
+      return appointmentDate === today;
+    }) || [];
+
+  const upcomingAppointments =
+    appointments
+      ?.filter(a => {
+        const today = new Date();
+        const appointmentDate = new Date(a.appointment.appointmentDate);
+        return appointmentDate >= today && a.appointment.status !== "cancelled";
+      })
+      .slice(0, 5) || [];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-serif font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground">Visão geral da sua clínica virtual</p>
+        <h1 className="text-3xl font-serif font-bold text-foreground">
+          Dashboard
+        </h1>
+        <p className="text-muted-foreground">
+          Visão geral da sua clínica virtual
+        </p>
       </div>
 
       {/* Stats Cards */}
@@ -47,7 +58,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {statsLoading ? '...' : stats?.totalPatients || 0}
+              {statsLoading ? "..." : stats?.totalPatients || 0}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Pacientes cadastrados
@@ -64,7 +75,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {statsLoading ? '...' : stats?.todayAppointments || 0}
+              {statsLoading ? "..." : stats?.todayAppointments || 0}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Agendadas para hoje
@@ -81,7 +92,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {statsLoading ? '...' : stats?.pendingAppointments || 0}
+              {statsLoading ? "..." : stats?.pendingAppointments || 0}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Consultas pendentes
@@ -98,11 +109,9 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {statsLoading ? '...' : stats?.totalAppointments || 0}
+              {statsLoading ? "..." : stats?.totalAppointments || 0}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Desde o início
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">Desde o início</p>
           </CardContent>
         </Card>
       </div>
@@ -112,7 +121,9 @@ export default function AdminDashboard() {
         <Card className="border-0 elegant-shadow">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-semibold">Consultas de Hoje</CardTitle>
+              <CardTitle className="text-lg font-semibold">
+                Consultas de Hoje
+              </CardTitle>
               <CalendarDays className="h-5 w-5 text-primary" />
             </div>
           </CardHeader>
@@ -120,7 +131,7 @@ export default function AdminDashboard() {
             {todayAppointments.length > 0 ? (
               <div className="space-y-4">
                 {todayAppointments.map(({ appointment, patient }) => (
-                  <div 
+                  <div
                     key={appointment.id}
                     className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
                   >
@@ -131,35 +142,47 @@ export default function AdminDashboard() {
                         </span>
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{patient.name}</p>
+                        <p className="font-medium text-foreground">
+                          {patient.name}
+                        </p>
                         <p className="text-sm text-muted-foreground">
                           {appointment.appointmentTime.slice(0, 5)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        appointment.status === 'confirmed' 
-                          ? 'bg-blue-100 text-blue-700'
-                          : appointment.status === 'pending'
-                          ? 'bg-yellow-100 text-yellow-700'
-                          : 'bg-gray-100 text-gray-700'
-                      }`}>
-                        {appointment.status === 'confirmed' ? 'Confirmada' : 
-                         appointment.status === 'pending' ? 'Pendente' : 
-                         appointment.status === 'completed' ? 'Realizada' : 'Cancelada'}
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full ${
+                          appointment.status === "confirmed"
+                            ? "bg-blue-100 text-blue-700"
+                            : appointment.status === "pending"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {appointment.status === "confirmed"
+                          ? "Confirmada"
+                          : appointment.status === "pending"
+                            ? "Pendente"
+                            : appointment.status === "completed"
+                              ? "Realizada"
+                              : "Cancelada"}
                       </span>
-                      {appointment.meetingLink && appointment.status === 'confirmed' && (
-                        <a 
-                          href={appointment.meetingLink} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                        >
-                          <Button size="sm" className="gradient-primary text-white border-0">
-                            Entrar
-                          </Button>
-                        </a>
-                      )}
+                      {appointment.meetingLink &&
+                        appointment.status === "confirmed" && (
+                          <a
+                            href={appointment.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button
+                              size="sm"
+                              className="gradient-primary text-white border-0"
+                            >
+                              Entrar
+                            </Button>
+                          </a>
+                        )}
                     </div>
                   </div>
                 ))}
@@ -177,9 +200,13 @@ export default function AdminDashboard() {
         <Card className="border-0 elegant-shadow">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-semibold">Próximas Consultas</CardTitle>
+              <CardTitle className="text-lg font-semibold">
+                Próximas Consultas
+              </CardTitle>
               <Link href="/admin/consultas">
-                <Button variant="ghost" size="sm">Ver todas</Button>
+                <Button variant="ghost" size="sm">
+                  Ver todas
+                </Button>
               </Link>
             </div>
           </CardHeader>
@@ -187,7 +214,7 @@ export default function AdminDashboard() {
             {upcomingAppointments.length > 0 ? (
               <div className="space-y-4">
                 {upcomingAppointments.map(({ appointment, patient }) => (
-                  <div 
+                  <div
                     key={appointment.id}
                     className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
                   >
@@ -198,18 +225,29 @@ export default function AdminDashboard() {
                         </span>
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{patient.name}</p>
+                        <p className="font-medium text-foreground">
+                          {patient.name}
+                        </p>
                         <p className="text-sm text-muted-foreground">
-                          {format(new Date(appointment.appointmentDate), "dd/MM", { locale: ptBR })} às {appointment.appointmentTime.slice(0, 5)}
+                          {format(
+                            new Date(appointment.appointmentDate),
+                            "dd/MM",
+                            { locale: ptBR }
+                          )}{" "}
+                          às {appointment.appointmentTime.slice(0, 5)}
                         </p>
                       </div>
                     </div>
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      appointment.status === 'confirmed' 
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-yellow-100 text-yellow-700'
-                    }`}>
-                      {appointment.status === 'confirmed' ? 'Confirmada' : 'Pendente'}
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${
+                        appointment.status === "confirmed"
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-yellow-100 text-yellow-700"
+                      }`}
+                    >
+                      {appointment.status === "confirmed"
+                        ? "Confirmada"
+                        : "Pendente"}
                     </span>
                   </div>
                 ))}

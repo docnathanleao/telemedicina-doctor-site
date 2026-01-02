@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Link, useParams } from "wouter";
-import { 
-  Stethoscope, 
-  ArrowLeft, 
+import {
+  ArrowLeft,
   Calendar,
   Eye,
   ArrowRight,
-  Share2
+  Share2,
+  Stethoscope,
 } from "lucide-react";
+import Navigation from "@/components/Navigation";
 import { trpc } from "@/lib/trpc";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -17,7 +18,7 @@ import { toast } from "sonner";
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const { data: post, isLoading } = trpc.blog.getBySlug.useQuery(
-    { slug: slug || '' },
+    { slug: slug || "" },
     { enabled: !!slug }
   );
 
@@ -26,7 +27,7 @@ export default function BlogPost() {
       try {
         await navigator.share({
           title: post?.title,
-          text: post?.excerpt || '',
+          text: post?.excerpt || "",
           url: window.location.href,
         });
       } catch (err) {
@@ -34,23 +35,14 @@ export default function BlogPost() {
       }
     } else {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success('Link copiado para a área de transferência!');
+      toast.success("Link copiado para a área de transferência!");
     }
   };
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-          <div className="container flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-                <Stethoscope className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
-            </Link>
-          </div>
-        </nav>
+        <Navigation />
         <div className="pt-32 pb-12 px-4">
           <div className="container max-w-3xl">
             <div className="animate-pulse">
@@ -72,16 +64,7 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="min-h-screen bg-background">
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-          <div className="container flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-                <Stethoscope className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
-            </Link>
-          </div>
-        </nav>
+        <Navigation />
         <div className="pt-32 pb-12 px-4">
           <div className="container max-w-3xl text-center">
             <h1 className="text-2xl font-serif font-bold text-foreground mb-4">
@@ -104,35 +87,7 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
-        <div className="container flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <Stethoscope className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-serif text-xl font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
-          </Link>
-          
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Início
-            </Link>
-            <Link href="/agendar" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Agendar Consulta
-            </Link>
-            <Link href="/blog" className="text-sm font-medium text-foreground">
-              Blog
-            </Link>
-          </div>
-          
-          <Link href="/agendar">
-            <Button className="gradient-primary text-white border-0 shadow-lg shadow-primary/25">
-              Agendar Consulta
-            </Button>
-          </Link>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Article */}
       <article className="pt-24 pb-12 px-4">
@@ -152,15 +107,18 @@ export default function BlogPost() {
                 {post.category}
               </span>
             )}
-            
+
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               {post.title}
             </h1>
-            
+
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
-                {post.publishedAt && format(new Date(post.publishedAt), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                {post.publishedAt &&
+                  format(new Date(post.publishedAt), "dd 'de' MMMM 'de' yyyy", {
+                    locale: ptBR,
+                  })}
               </div>
               <div className="flex items-center gap-1">
                 <Eye className="w-4 h-4" />
@@ -176,8 +134,8 @@ export default function BlogPost() {
           {/* Cover Image */}
           {post.coverImage && (
             <div className="aspect-video overflow-hidden rounded-xl mb-8">
-              <img 
-                src={post.coverImage} 
+              <img
+                src={post.coverImage}
                 alt={post.title}
                 className="w-full h-full object-cover"
               />
@@ -194,7 +152,7 @@ export default function BlogPost() {
             <div className="mt-8 pt-8 border-t border-border">
               <div className="flex flex-wrap gap-2">
                 {JSON.parse(post.tags).map((tag: string) => (
-                  <span 
+                  <span
                     key={tag}
                     className="text-sm text-muted-foreground bg-muted px-3 py-1 rounded-full"
                   >
@@ -235,11 +193,14 @@ export default function BlogPost() {
               <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                 <Stethoscope className="w-4 h-4 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold text-foreground">Dr. Nathan L. G. Leão</span>
+              <span className="font-serif text-lg font-semibold text-foreground">
+                Dr. Nathan L. G. Leão
+              </span>
             </div>
-            
+
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Dr. Nathan L. G. Leão. Todos os direitos reservados.
+              © {new Date().getFullYear()} Dr. Nathan L. G. Leão. Todos os
+              direitos reservados.
             </p>
           </div>
         </div>
