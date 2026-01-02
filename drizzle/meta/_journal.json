@@ -36,6 +36,13 @@
       "when": 1767276011021,
       "tag": "0004_messy_squadron_supreme",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1767369519262,
+      "tag": "0005_fixed_imperial_guard",
+      "breakpoints": true
     }
   ]
 }
