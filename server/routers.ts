@@ -7,6 +7,7 @@ import { TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import * as db from "./db";
 import { notifyOwner } from "./_core/notification";
+import { sendPatientEmail, generateAppointmentEmailTemplate } from "./_core/emailService";
 import { storagePut } from "./storage";
 import { createHash } from "crypto";
 
@@ -636,6 +637,44 @@ export const appRouter = router({
       .input(z.object({ appointmentId: z.number() }))
       .query(async ({ input }) => {
         return db.getEmailRemindersByAppointmentId(input.appointmentId);
+      }),
+  }),
+
+  // Email routes
+  email: router({
+    sendConfirmation: publicProcedure
+      .input(
+        z.object({
+          patientEmail: z.string().email(),
+          patientName: z.string(),
+          password: z.string(),
+          appointmentDate: z.string(),
+          appointmentTime: z.string(),
+          meetingLink: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const htmlContent = generateAppointmentEmailTemplate({
+          patientName: input.patientName,
+          email: input.patientEmail,
+          password: input.password,
+          appointmentDate: input.appointmentDate,
+          appointmentTime: input.appointmentTime,
+          doctorName: "Dr. Nathan L. G. Leão",
+          meetingLink: input.meetingLink,
+        });
+
+        const success = await sendPatientEmail({
+          to: input.patientEmail,
+          subject: "Confirmação de Consulta - Dr. Nathan L. G. Leão",
+          htmlContent,
+        });
+
+        if (!success) {
+          console.warn("Email não foi enviado, mas a consulta foi agendada");
+        }
+
+        return { success };
       }),
   }),
 

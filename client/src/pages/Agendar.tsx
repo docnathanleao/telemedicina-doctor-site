@@ -214,8 +214,23 @@ export default function Agendar() {
         userAgent: navigator.userAgent,
       });
       
+      // Send confirmation email
+      try {
+        const emailMutation = trpc.email.sendConfirmation.useMutation();
+        await emailMutation.mutateAsync({
+          patientEmail: formData.email,
+          patientName: formData.name,
+          password: newPassword,
+          appointmentDate: selectedDate ? format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : '',
+          appointmentTime: selectedTime,
+          meetingLink: meetingLink,
+        });
+      } catch (emailError) {
+        console.warn('Email envio falhou, mas consulta foi agendada:', emailError);
+      }
+      
       setStep('confirmacao');
-      toast.success('Consulta agendada com sucesso!');
+      toast.success('Consulta agendada com sucesso! Verifique seu email.');
     } catch (error) {
       toast.error('Erro ao confirmar. Tente novamente.');
     }

@@ -94,3 +94,10 @@
 - [x] Otimizar todas as páginas para mobile
 - [x] Testar responsividade em diferentes tamanhos de tela
 - [ ] Fazer commit de todas as alterações
+
+
+## Envio de Email (Nova Solicitação)
+- [ ] Configurar serviço de envio de email (SMTP ou API)
+- [ ] Implementar função de envio de email com credenciais e detalhes da consulta
+- [ ] Integrar envio automático no fluxo de agendamento
+- [ ] Testar envio de email
