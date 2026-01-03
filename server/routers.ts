@@ -67,8 +67,9 @@ export const appRouter = router({
       }),
 
     getByCpf: publicProcedure
-      .input(z.object({ cpf: z.string() }))
+      .input(z.object({ cpf: z.string().optional() }))
       .query(async ({ input }) => {
+        if (!input.cpf) return null;
         return db.getPatientByCpf(input.cpf);
       }),
 
