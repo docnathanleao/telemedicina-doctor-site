@@ -60,9 +60,7 @@ export default function Agendar() {
   const [patientId, setPatientId] = useState<number | null>(null);
   const [appointmentId, setAppointmentId] = useState<number | null>(null);
   const [meetingLink, setMeetingLink] = useState<string>('');
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [hasSignature, setHasSignature] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [tcleAccepted, setTcleAccepted] = useState(false);
   
   const [formData, setFormData] = useState({
     name: '',
@@ -121,60 +119,7 @@ export default function Agendar() {
     return slots;
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    
-    setIsDrawing(true);
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-  };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
-    
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = '#1e40af';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    
-    setHasSignature(true);
-  };
-
-  const handleMouseUp = () => {
-    setIsDrawing(false);
-  };
-
-  const clearSignature = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    setHasSignature(false);
-  };
 
   // Form handlers
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -242,21 +187,16 @@ export default function Agendar() {
   };
 
   const handleTcleSubmit = async () => {
-    if (!hasSignature || !patientId || !appointmentId) {
-      toast.error('Por favor, assine o termo para continuar.');
+    if (!tcleAccepted || !patientId || !appointmentId) {
+      toast.error('Por favor, confirme que leu e aceita o termo.');
       return;
     }
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
     try {
-      const signatureData = canvas.toDataURL('image/png');
-      
       await createTcle.mutateAsync({
         patientId,
         appointmentId,
-        signatureData,
+        signatureData: 'accepted_' + new Date().toISOString(),
         ipAddress: undefined,
         userAgent: navigator.userAgent,
       });
@@ -264,7 +204,7 @@ export default function Agendar() {
       setStep('confirmacao');
       toast.success('Consulta agendada com sucesso!');
     } catch (error) {
-      toast.error('Erro ao salvar assinatura. Tente novamente.');
+      toast.error('Erro ao confirmar. Tente novamente.');
     }
   };
 
@@ -505,56 +445,40 @@ export default function Agendar() {
                 {TCLE_TEXT}
               </div>
 
-              <div className="space-y-2">
-                <Label>Sua Assinatura *</Label>
-                <div className="border-2 border-dashed border-border rounded-lg overflow-hidden bg-white">
-                  <canvas
-                    ref={canvasRef}
-                    width={400}
-                    height={150}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseUp}
-                    className="w-full cursor-crosshair bg-white touch-none"
-                    style={{ touchAction: 'none' }}
+              <div className="space-y-4 p-4 rounded-lg bg-blue-50 border border-blue-200">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    id="tcle-accept"
+                    checked={tcleAccepted}
+                    onChange={(e) => setTcleAccepted(e.target.checked)}
+                    className="mt-1 w-5 h-5 cursor-pointer"
                   />
+                  <label htmlFor="tcle-accept" className="cursor-pointer text-sm text-blue-900">
+                    <strong>Eu li e aceito o Termo de Consentimento Livre e Esclarecido</strong>
+                  </label>
                 </div>
-                {!hasSignature && (
-                  <p className="text-xs text-muted-foreground">
-                    Clique e arraste para assinar
-                  </p>
-                )}
               </div>
 
               <div className="flex justify-between pt-4 gap-2">
                 <Button 
                   variant="outline"
-                  onClick={clearSignature}
-                  disabled={!hasSignature}
+                  onClick={() => setStep('horario')}
                 >
-                  Limpar Assinatura
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Voltar
                 </Button>
-                <div className="flex gap-2">
-                  <Button 
-                    variant="outline"
-                    onClick={() => setStep('horario')}
-                  >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Voltar
-                  </Button>
-                  <Button 
-                    onClick={handleTcleSubmit}
-                    disabled={createTcle.isPending || !hasSignature}
-                    className="gradient-primary text-white border-0"
-                  >
-                    {createTcle.isPending ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : null}
-                    Confirmar
-                    <Check className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
+                <Button 
+                  onClick={handleTcleSubmit}
+                  disabled={createTcle.isPending || !tcleAccepted}
+                  className="gradient-primary text-white border-0"
+                >
+                  {createTcle.isPending ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : null}
+                  Confirmar
+                  <Check className="w-4 h-4 ml-2" />
+                </Button>
               </div>
             </CardContent>
           </Card>
