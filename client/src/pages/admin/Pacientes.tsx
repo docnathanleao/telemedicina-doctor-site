@@ -26,7 +26,9 @@ import {
   FileText,
   Eye,
   MapPin,
+  XCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -34,11 +36,22 @@ export default function AdminPacientes() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPatient, setSelectedPatient] = useState<number | null>(null);
 
+  const utils = trpc.useUtils();
   const { data: patients, isLoading } = trpc.patient.getAll.useQuery();
   const { data: patientDetails } = trpc.patient.getById.useQuery(
     { id: selectedPatient! },
     { enabled: !!selectedPatient }
   );
+  const deletePatient = trpc.patient.delete.useMutation({
+    onSuccess: () => {
+      utils.patient.getAll.invalidate();
+      setSelectedPatient(null);
+      toast.success("Paciente deletado com sucesso!");
+    },
+    onError: () => {
+      toast.error("Erro ao deletar paciente");
+    },
+  });
   const { data: patientDocuments } = trpc.document.getByPatient.useQuery(
     { patientId: selectedPatient! },
     { enabled: !!selectedPatient }
@@ -128,13 +141,27 @@ export default function AdminPacientes() {
                         })}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectedPatient(patient.id)}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedPatient(patient.id)}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              if (window.confirm("Tem certeza que deseja deletar este paciente e todas as suas consultas? Esta ação não pode ser desfeita.")) {
+                                deletePatient.mutate({ id: patient.id });
+                              }
+                            }}
+                            title="Deletar"
+                          >
+                            <XCircle className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

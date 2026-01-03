@@ -889,3 +889,50 @@ export async function createPatientWithEmail(
   const result = await db.insert(patients).values(patientData);
   return result[0].insertId;
 }
+
+
+// ============ DELETE QUERIES ============
+export async function deleteAppointment(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Delete related TCLE documents
+  await db.delete(tcleDocuments).where(eq(tcleDocuments.appointmentId, id));
+  
+  // Delete related medical documents
+  await db.delete(medicalDocuments).where(eq(medicalDocuments.appointmentId, id));
+  
+  // Delete related reviews
+  await db.delete(reviews).where(eq(reviews.appointmentId, id));
+  
+  // Delete related email reminders
+  await db.delete(emailReminders).where(eq(emailReminders.appointmentId, id));
+  
+  // Finally delete the appointment
+  await db.delete(appointments).where(eq(appointments.id, id));
+}
+
+export async function deletePatient(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Get all appointments for this patient
+  const patientAppointments = await db
+    .select({ id: appointments.id })
+    .from(appointments)
+    .where(eq(appointments.patientId, id));
+
+  // Delete all related data for each appointment
+  for (const appointment of patientAppointments) {
+    await deleteAppointment(appointment.id);
+  }
+
+  // Delete medical documents
+  await db.delete(medicalDocuments).where(eq(medicalDocuments.patientId, id));
+  
+  // Delete reviews
+  await db.delete(reviews).where(eq(reviews.patientId, id));
+  
+  // Finally delete the patient
+  await db.delete(patients).where(eq(patients.id, id));
+}

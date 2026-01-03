@@ -66,6 +66,15 @@ export default function AdminConsultas() {
       toast.success("Marcado como enviado!");
     },
   });
+  const deleteAppointment = trpc.appointment.delete.useMutation({
+    onSuccess: () => {
+      utils.appointment.getAll.invalidate();
+      toast.success("Consulta deletada com sucesso!");
+    },
+    onError: () => {
+      toast.error("Erro ao deletar consulta");
+    },
+  });
 
   const { data: appointmentDetails } = trpc.appointment.getById.useQuery(
     { id: selectedAppointment! },
@@ -312,6 +321,18 @@ export default function AdminConsultas() {
                               <XCircle className="w-4 h-4 text-red-600" />
                             </Button>
                           )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              if (window.confirm("Tem certeza que deseja deletar esta consulta? Esta ação não pode ser desfeita.")) {
+                                deleteAppointment.mutate({ id: appointment.id });
+                              }
+                            }}
+                            title="Deletar"
+                          >
+                            <XCircle className="w-4 h-4 text-destructive" />
+                          </Button>
                           {appointment.status === "confirmed" && (
                             <Button
                               variant="ghost"

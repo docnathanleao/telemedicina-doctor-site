@@ -101,3 +101,12 @@
 - [ ] Implementar função de envio de email com credenciais e detalhes da consulta
 - [ ] Integrar envio automático no fluxo de agendamento
 - [ ] Testar envio de email
+
+
+## Funcionalidade de Exclusão (Nova Solicitação)
+- [ ] Adicionar endpoint de exclusão de consultas no backend
+- [ ] Adicionar endpoint de exclusão de pacientes no backend
+- [ ] Implementar botão de exclusão na página de consultas do admin
+- [ ] Implementar botão de exclusão na página de pacientes do admin
+- [ ] Adicionar confirmação de exclusão com modal
+- [ ] Testar exclusão de consultas e pacientes

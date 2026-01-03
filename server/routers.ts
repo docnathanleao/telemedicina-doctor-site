@@ -83,6 +83,13 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return db.getPatientById(input.id);
       }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deletePatient(input.id);
+        return { success: true };
+      }),
   }),
 
   // Appointment routes
@@ -160,6 +167,13 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         await db.updateAppointment(input.id, { whatsappSent: true });
+        return { success: true };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteAppointment(input.id);
         return { success: true };
       }),
   }),
