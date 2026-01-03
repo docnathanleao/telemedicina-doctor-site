@@ -528,22 +528,22 @@ export default function Agendar() {
               <CardHeader>
                 <CardTitle className="text-lg">Detalhes da Consulta</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-start gap-4 p-3 rounded-lg bg-blue-50">
-                  <Calendar className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Data</p>
-                    <p className="text-sm text-muted-foreground">
-                      {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                    </p>
+              <CardContent className="space-y-3">
+                <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
+                    <p className="text-sm font-semibold text-foreground">Data da Consulta</p>
                   </div>
+                  <p className="text-base text-primary font-medium ml-8">
+                    {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                  </p>
                 </div>
-                <div className="flex items-start gap-4 p-3 rounded-lg bg-blue-50">
-                  <Clock className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Horário</p>
-                    <p className="text-sm text-muted-foreground">{selectedTime}</p>
+                <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
+                  <div className="flex items-center gap-3 mb-2">
+                    <Clock className="w-5 h-5 text-primary flex-shrink-0" />
+                    <p className="text-sm font-semibold text-foreground">Horário</p>
                   </div>
+                  <p className="text-base text-primary font-medium ml-8">{selectedTime}</p>
                 </div>
               </CardContent>
             </Card>
