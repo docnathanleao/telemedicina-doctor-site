@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,10 +24,13 @@ import {
   CheckCircle2,
   AlertCircle,
   FileUp,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 interface PatientSession {
   id: number;
@@ -56,7 +59,90 @@ export default function PatientDashboard() {
   const [, setLocation] = useLocation();
   const [patient] = useState<PatientSession | null>(null); // TODO: Get from session
   const [appointments] = useState<Appointment[]>([]); // TODO: Fetch from API
-  const [documents] = useState<MedicalDocument[]>([]); // TODO: Fetch from API
+  const [documents, setDocuments] = useState<MedicalDocument[]>([]); // TODO: Fetch from API
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadDocument = trpc.document.upload.useMutation({
+    onSuccess: (response) => {
+      // Adicionar o documento à lista (sem os campos completos, apenas o que retorna)
+      const newDoc: MedicalDocument = {
+        id: response.id,
+        fileName: "",
+        fileUrl: response.fileUrl,
+        documentType: "other",
+        createdAt: new Date(),
+      };
+      setDocuments([...documents, newDoc]);
+      toast.success("Documento enviado com sucesso!");
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    },
+    onError: (error) => {
+      toast.error("Erro ao enviar documento");
+      setIsUploading(false);
+    },
+  });
+
+  const deleteDocument = trpc.document.delete.useMutation({
+    onSuccess: () => {
+      // A resposta é { success: true }, não deletedId
+      toast.success("Documento deletado com sucesso!");
+    },
+    onError: () => {
+      toast.error("Erro ao deletar documento");
+    },
+  });
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validar tipo de arquivo
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/jpg",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error(
+        "Tipo de arquivo não permitido. Use PDF, imagens ou documentos Word."
+      );
+      return;
+    }
+
+    // Validar tamanho (máximo 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Arquivo muito grande. Máximo 10MB.");
+      return;
+    }
+
+    setIsUploading(true);
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64 = event.target?.result as string;
+        uploadDocument.mutate({
+          fileName: file.name,
+          fileData: base64,
+          documentType: "other",
+          mimeType: file.type,
+          patientId: patient?.id || 0,
+        });
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      toast.error("Erro ao processar arquivo");
+      setIsUploading(false);
+    }
+  };
 
   if (!patient) {
     return (
@@ -82,9 +168,9 @@ export default function PatientDashboard() {
   }
 
   const upcomingAppointments = appointments.filter(
-    a => a.status === "confirmed"
+    (a) => a.status === "confirmed"
   );
-  const pastAppointments = appointments.filter(a => a.status === "completed");
+  const pastAppointments = appointments.filter((a) => a.status === "completed");
 
   return (
     <div className="min-h-screen bg-background">
@@ -209,7 +295,7 @@ export default function PatientDashboard() {
           <CardContent>
             {upcomingAppointments.length > 0 ? (
               <div className="space-y-4">
-                {upcomingAppointments.map(appointment => (
+                {upcomingAppointments.map((appointment) => (
                   <div
                     key={appointment.id}
                     className="p-4 rounded-lg border border-border bg-card hover:shadow-md transition-shadow"
@@ -292,26 +378,45 @@ export default function PatientDashboard() {
               <Button
                 size="sm"
                 className="gradient-primary text-white border-0"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
               >
-                <FileUp className="w-4 h-4 mr-2" />
-                Upload
+                {isUploading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  <>
+                    <FileUp className="w-4 h-4 mr-2" />
+                    Upload
+                  </>
+                )}
               </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                onChange={handleFileUpload}
+                disabled={isUploading}
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+              />
             </div>
           </CardHeader>
           <CardContent>
             {documents.length > 0 ? (
               <div className="space-y-3">
-                {documents.map(doc => (
+                {documents.map((doc) => (
                   <div
                     key={doc.id}
                     className="p-3 rounded-lg border border-border bg-card hover:shadow-md transition-shadow flex items-center justify-between"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                         <FileText className="w-5 h-5 text-primary" />
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-foreground truncate">
                           {doc.fileName}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -323,19 +428,40 @@ export default function PatientDashboard() {
                         </p>
                       </div>
                     </div>
-                    <a href={doc.fileUrl} download>
-                      <Button size="sm" variant="ghost">
-                        <Download className="w-4 h-4" />
+                    <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                      <a href={doc.fileUrl} download>
+                        <Button size="sm" variant="ghost">
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      </a>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Tem certeza que deseja deletar este documento?"
+                            )
+                          ) {
+                            deleteDocument.mutate({ id: doc.id });
+                          }
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4 text-destructive" />
                       </Button>
-                    </a>
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-8">
                 <FileText className="w-12 h-12 text-muted-foreground/50 mx-auto mb-3" />
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground mb-4">
                   Nenhum documento enviado ainda.
+                </p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  Envie exames, prescrições e outros documentos médicos para
+                  facilitar sua consulta.
                 </p>
               </div>
             )}
@@ -352,26 +478,31 @@ export default function PatientDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
-                {pastAppointments.map(appointment => (
+              <div className="space-y-3">
+                {pastAppointments.map((appointment) => (
                   <div
                     key={appointment.id}
-                    className="p-3 rounded-lg border border-border bg-card/50 flex items-center justify-between"
+                    className="p-3 rounded-lg border border-border bg-muted/50"
                   >
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          {format(
-                            new Date(appointment.appointmentDate),
-                            "dd 'de' MMMM 'de' yyyy",
-                            { locale: ptBR }
-                          )}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {appointment.appointmentTime}
-                        </p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <CheckCircle2 className="w-5 h-5 text-green-600" />
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            {format(
+                              new Date(appointment.appointmentDate),
+                              "dd 'de' MMMM 'de' yyyy",
+                              { locale: ptBR }
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {appointment.appointmentTime}
+                          </p>
+                        </div>
                       </div>
+                      <Badge variant="outline" className="bg-green-50">
+                        Concluída
+                      </Badge>
                     </div>
                   </div>
                 ))}

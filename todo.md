@@ -110,3 +110,13 @@
 - [ ] Implementar botão de exclusão na página de pacientes do admin
 - [ ] Adicionar confirmação de exclusão com modal
 - [ ] Testar exclusão de consultas e pacientes
+
+
+## Upload de Documentos pelo Paciente (Nova Solicitação)
+- [x] Adicionar componente de upload na página de atendimento do paciente
+- [x] Implementar endpoint de upload de arquivos no backend
+- [x] Armazenar arquivos no S3 com segurança
+- [x] Listar documentos carregados na página do paciente
+- [x] Permitir download e visualização de documentos
+- [x] Adicionar validação de tipo de arquivo (PDF, imagens, etc)
+- [x] Implementar limite de tamanho de arquivo
