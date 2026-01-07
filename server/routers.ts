@@ -668,6 +668,19 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
+        // First, save the password hash to the database
+        const patient = await db.getPatientByEmail(input.patientEmail);
+        if (!patient) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Paciente não encontrado",
+          });
+        }
+
+        const passwordHash = hashPassword(input.password);
+        await db.updatePatientPassword(patient.id, passwordHash);
+
+        // Then send the confirmation email
         const htmlContent = generateAppointmentEmailTemplate({
           patientName: input.patientName,
           email: input.patientEmail,

@@ -151,3 +151,12 @@
 - [x] Remover redirecionamento de páginas públicas (Home, Blog, Agendar, FAQ)
 - [x] Garantir que apenas rotas /admin/* exijam autenticação Manus
 - [ ] Testar navegação em mobile sem redirecionamentos indesejados
+
+
+## Correção de Bugs de Login (Crítico)
+- [ ] Investigar por que página de admin não está funcionando
+- [ ] Corrigir autenticação do admin
+- [ ] Investigar por que login de paciente rejeita credenciais corretas
+- [ ] Corrigir validação de senha do paciente
+- [ ] Testar fluxo completo de login admin
+- [ ] Testar fluxo completo de login paciente
