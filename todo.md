@@ -120,3 +120,10 @@
 - [x] Permitir download e visualização de documentos
 - [x] Adicionar validação de tipo de arquivo (PDF, imagens, etc)
 - [x] Implementar limite de tamanho de arquivo
+
+
+## Melhorias de UX (Nova Solicitação)
+- [x] Destacar visualmente apenas dias disponíveis no calendário
+- [x] Reformatar página de confirmação com resumo claro da consulta
+- [x] Incluir senha temporária na mensagem do WhatsApp
+- [ ] Testar fluxo completo de agendamento

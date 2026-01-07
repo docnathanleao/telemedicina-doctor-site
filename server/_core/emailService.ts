@@ -260,3 +260,43 @@ export function generateAppointmentEmailTemplate(data: {
 </html>
   `;
 }
+
+
+/**
+ * Generate WhatsApp message template for appointment confirmation
+ */
+export function generateWhatsAppMessage(data: {
+  patientName: string;
+  email: string;
+  password: string;
+  appointmentDate: string;
+  appointmentTime: string;
+  doctorName: string;
+  meetingLink: string;
+}): string {
+  return `🩺 *Consulta Confirmada - Dr. ${data.doctorName}*
+
+Olá, ${data.patientName}!
+
+Sua consulta foi agendada com sucesso:
+
+📅 *Data:* ${data.appointmentDate}
+🕐 *Horário:* ${data.appointmentTime}
+
+🔐 *Suas Credenciais de Acesso:*
+📧 Email: ${data.email}
+🔑 Senha Temporária: ${data.password}
+
+Use estas credenciais para acessar sua página de consultas e arquivos médicos.
+
+🎥 *Link da Videochamada:*
+${data.meetingLink}
+
+⚠️ *Importante:*
+• Guarde suas credenciais em local seguro
+• Você pode alterar sua senha após o primeiro acesso
+• Acesse alguns minutos antes do horário agendado
+• Certifique-se de ter uma conexão estável de internet
+
+Nos vemos na consulta! 👋`;
+}

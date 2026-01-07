@@ -85,6 +85,16 @@ export default function Agendar() {
   const createAppointment = trpc.appointment.create.useMutation();
   const createTcle = trpc.tcle.create.useMutation();
 
+  // Check if a date has available slots
+  const hasAvailableSlots = (date: Date) => {
+    if (!availability) return false;
+    
+    const dayOfWeek = date.getDay();
+    const dayAvailability = availability.filter(a => a.dayOfWeek === dayOfWeek && a.isActive);
+    
+    return dayAvailability.length > 0;
+  };
+
   // Generate available time slots for selected date
   const getAvailableSlots = () => {
     if (!selectedDate || !availability) return [];
@@ -402,11 +412,22 @@ export default function Agendar() {
                       disabled={(date) => {
                         const today = startOfDay(new Date());
                         const maxDate = addDays(today, 60);
-                        const isDisabled = isBefore(date, today) || date > maxDate || 
-                          (blockedDates?.some(bd => format(bd.blockedDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')) ?? false);
+                        const isBlocked = blockedDates?.some(bd => format(bd.blockedDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')) ?? false;
+                        const isDisabled = isBefore(date, today) || date > maxDate || isBlocked || !hasAvailableSlots(date);
                         return isDisabled;
                       }}
                       className="w-full"
+                      modifiers={{
+                        available: (date) => {
+                          const today = startOfDay(new Date());
+                          const maxDate = addDays(today, 60);
+                          const isBlocked = blockedDates?.some(bd => format(bd.blockedDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')) ?? false;
+                          return !isBefore(date, today) && date <= maxDate && !isBlocked && hasAvailableSlots(date);
+                        }
+                      }}
+                      modifiersClassNames={{
+                        available: "bg-primary/10 text-primary font-semibold hover:bg-primary/20"
+                      }}
                     />
                   </div>
                 </div>
@@ -543,22 +564,19 @@ export default function Agendar() {
               <CardHeader>
                 <CardTitle className="text-lg">Detalhes da Consulta</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
-                    <p className="text-sm font-semibold text-foreground">Data da Consulta</p>
-                  </div>
-                  <p className="text-base text-primary font-medium ml-8">
-                    {selectedDate && format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+              <CardContent>
+                <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border-2 border-primary/20">
+                  <p className="text-lg text-foreground leading-relaxed">
+                    Sua consulta ficou agendada dia{' '}
+                    <span className="font-bold text-primary">
+                      {selectedDate && format(selectedDate, "dd 'de' MMMM", { locale: ptBR })}
+                    </span>
+                    {' '}às{' '}
+                    <span className="font-bold text-primary">{selectedTime}</span>.
                   </p>
-                </div>
-                <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Clock className="w-5 h-5 text-primary flex-shrink-0" />
-                    <p className="text-sm font-semibold text-foreground">Horário</p>
-                  </div>
-                  <p className="text-base text-primary font-medium ml-8">{selectedTime}</p>
+                  <p className="text-base text-muted-foreground mt-3">
+                    Você receberá uma mensagem de WhatsApp com as informações de acesso.
+                  </p>
                 </div>
               </CardContent>
             </Card>
