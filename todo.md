@@ -137,3 +137,10 @@
 - [x] Implementar visualização de feedbacks no painel admin (já existia)
 - [x] Adicionar notificação ao médico quando houver novo feedback (já existia)
 - [ ] Testar fluxo completo de feedback
+
+
+## Botões de Login no Header (Nova Solicitação)
+- [x] Adicionar botão "Login Admin" no header para o médico
+- [x] Adicionar botão "Login Paciente" no header em destaque
+- [x] Garantir que ambos os botões sejam visíveis e responsivos
+- [ ] Testar navegação para ambos os logins

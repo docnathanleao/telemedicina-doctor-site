@@ -64,6 +64,18 @@ export default function Home() {
           </div>
           
           <div className="flex items-center gap-2">
+            <Link href="/patient/login">
+              <Button size="sm" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
+                <span className="hidden sm:inline">Login Paciente</span>
+                <span className="sm:hidden">Paciente</span>
+              </Button>
+            </Link>
+            <Link href="/admin/dashboard">
+              <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground">
+                <span className="hidden sm:inline">Admin</span>
+                <span className="sm:hidden">Admin</span>
+              </Button>
+            </Link>
             <Link href="/agendar">
               <Button size="sm" className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
                 <span className="hidden sm:inline">Agendar Consulta</span>
