@@ -719,7 +719,7 @@ export const appRouter = router({
         const cookieOptions = getSessionCookieOptions(ctx.req);
         ctx.res.cookie("admin_session", sessionToken, {
           ...cookieOptions,
-          maxAge: ONE_YEAR_MS,
+          maxAge: 365 * 24 * 60 * 60 * 1000, // 1 year in milliseconds
         });
 
         return {
