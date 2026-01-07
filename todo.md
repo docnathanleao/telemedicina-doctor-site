@@ -127,3 +127,13 @@
 - [x] Reformatar página de confirmação com resumo claro da consulta
 - [x] Incluir senha temporária na mensagem do WhatsApp
 - [ ] Testar fluxo completo de agendamento
+
+
+## Sistema de Feedback Pós-Consulta (Nova Solicitação)
+- [x] Criar tabela de feedback no banco de dados (já existia)
+- [x] Adicionar endpoints de feedback no backend (já existiam)
+- [x] Criar interface de avaliação na página do paciente
+- [x] Permitir avaliação apenas após consulta concluída
+- [x] Implementar visualização de feedbacks no painel admin (já existia)
+- [x] Adicionar notificação ao médico quando houver novo feedback (já existia)
+- [ ] Testar fluxo completo de feedback

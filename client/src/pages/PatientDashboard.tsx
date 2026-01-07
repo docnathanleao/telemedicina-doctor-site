@@ -26,10 +26,21 @@ import {
   FileUp,
   Trash2,
   Loader2,
+  Star,
+  MessageSquare,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 
 interface PatientSession {
@@ -62,6 +73,12 @@ export default function PatientDashboard() {
   const [documents, setDocuments] = useState<MedicalDocument[]>([]); // TODO: Fetch from API
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Feedback states
+  const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<number | null>(null);
+  const [feedbackRating, setFeedbackRating] = useState(0);
+  const [feedbackComment, setFeedbackComment] = useState("");
 
   const uploadDocument = trpc.document.upload.useMutation({
     onSuccess: (response) => {
@@ -95,6 +112,43 @@ export default function PatientDashboard() {
       toast.error("Erro ao deletar documento");
     },
   });
+
+  const submitFeedback = trpc.review.create.useMutation({
+    onSuccess: () => {
+      toast.success("Avaliação enviada com sucesso! Obrigado pelo seu feedback.");
+      setFeedbackDialogOpen(false);
+      setFeedbackRating(0);
+      setFeedbackComment("");
+      setSelectedAppointmentId(null);
+    },
+    onError: () => {
+      toast.error("Erro ao enviar avaliação. Tente novamente.");
+    },
+  });
+
+  const handleOpenFeedbackDialog = (appointmentId: number) => {
+    setSelectedAppointmentId(appointmentId);
+    setFeedbackDialogOpen(true);
+  };
+
+  const handleSubmitFeedback = () => {
+    if (!selectedAppointmentId || !patient) {
+      toast.error("Erro ao identificar a consulta");
+      return;
+    }
+
+    if (feedbackRating === 0) {
+      toast.error("Por favor, selecione uma avaliação de 1 a 5 estrelas");
+      return;
+    }
+
+    submitFeedback.mutate({
+      patientId: patient.id,
+      appointmentId: selectedAppointmentId,
+      rating: feedbackRating,
+      comment: feedbackComment || undefined,
+    });
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -482,9 +536,9 @@ export default function PatientDashboard() {
                 {pastAppointments.map((appointment) => (
                   <div
                     key={appointment.id}
-                    className="p-3 rounded-lg border border-border bg-muted/50"
+                    className="p-4 rounded-lg border border-border bg-muted/50"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <CheckCircle2 className="w-5 h-5 text-green-600" />
                         <div>
@@ -500,9 +554,20 @@ export default function PatientDashboard() {
                           </p>
                         </div>
                       </div>
-                      <Badge variant="outline" className="bg-green-50">
-                        Concluída
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="bg-green-50">
+                          Concluída
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenFeedbackDialog(appointment.id)}
+                          className="text-primary hover:bg-primary/10"
+                        >
+                          <Star className="w-4 h-4 mr-1" />
+                          Avaliar
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -511,6 +576,99 @@ export default function PatientDashboard() {
           </Card>
         )}
       </div>
+
+      {/* Feedback Dialog */}
+      <Dialog open={feedbackDialogOpen} onOpenChange={setFeedbackDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Star className="w-5 h-5 text-primary" />
+              Avaliar Atendimento
+            </DialogTitle>
+            <DialogDescription>
+              Sua opinião é muito importante para melhorarmos nossos serviços
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {/* Star Rating */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Como você avalia o atendimento?
+              </label>
+              <div className="flex gap-2 justify-center py-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setFeedbackRating(star)}
+                    className="transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`w-8 h-8 ${
+                        star <= feedbackRating
+                          ? "fill-yellow-400 text-yellow-400"
+                          : "text-gray-300"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <p className="text-center text-sm text-muted-foreground">
+                {feedbackRating === 0 && "Clique nas estrelas para avaliar"}
+                {feedbackRating === 1 && "Muito insatisfeito"}
+                {feedbackRating === 2 && "Insatisfeito"}
+                {feedbackRating === 3 && "Regular"}
+                {feedbackRating === 4 && "Satisfeito"}
+                {feedbackRating === 5 && "Muito satisfeito"}
+              </p>
+            </div>
+
+            {/* Comment */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Comentário (opcional)
+              </label>
+              <Textarea
+                placeholder="Compartilhe sua experiência..."
+                value={feedbackComment}
+                onChange={(e) => setFeedbackComment(e.target.value)}
+                rows={4}
+                className="resize-none"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFeedbackDialogOpen(false);
+                setFeedbackRating(0);
+                setFeedbackComment("");
+              }}
+              className="flex-1"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSubmitFeedback}
+              disabled={feedbackRating === 0 || submitFeedback.isPending}
+              className="flex-1 gradient-primary text-white border-0"
+            >
+              {submitFeedback.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Enviando...
+                </>
+              ) : (
+                <>
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  Enviar Avaliação
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
