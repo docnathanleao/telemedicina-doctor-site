@@ -18,6 +18,10 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
+  // Apenas redireciona para login se estiver em rotas administrativas
+  const isAdminRoute = window.location.pathname.startsWith('/admin');
+  if (!isAdminRoute) return;
+
   window.location.href = getLoginUrl();
 };
 

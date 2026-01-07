@@ -144,3 +144,10 @@
 - [x] Adicionar botão "Login Paciente" no header em destaque
 - [x] Garantir que ambos os botões sejam visíveis e responsivos
 - [ ] Testar navegação para ambos os logins
+
+
+## Remover Autenticação Forçada Manus (Bug Crítico)
+- [x] Identificar onde está ocorrendo o redirecionamento automático para autenticação
+- [x] Remover redirecionamento de páginas públicas (Home, Blog, Agendar, FAQ)
+- [x] Garantir que apenas rotas /admin/* exijam autenticação Manus
+- [ ] Testar navegação em mobile sem redirecionamentos indesejados
