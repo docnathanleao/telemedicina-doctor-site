@@ -692,6 +692,66 @@ export const appRouter = router({
       }),
   }),
 
+  // Admin authentication routes
+  adminAuth: router({
+    login: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email(),
+          password: z.string().min(6),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        // For now, use a simple hardcoded admin check
+        // TODO: Replace with proper admin user management
+        const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@telemedicina.com";
+        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+        
+        if (input.email !== ADMIN_EMAIL || input.password !== ADMIN_PASSWORD) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Email ou senha inválidos",
+          });
+        }
+
+        // Create a simple session token
+        const sessionToken = nanoid();
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.cookie("admin_session", sessionToken, {
+          ...cookieOptions,
+          maxAge: ONE_YEAR_MS,
+        });
+
+        return {
+          success: true,
+          user: {
+            email: ADMIN_EMAIL,
+            role: "admin",
+            name: "Administrador",
+          },
+        };
+      }),
+
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie("admin_session", { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
+    }),
+
+    me: publicProcedure.query(({ ctx }) => {
+      // Check if admin session cookie exists
+      const cookies = ctx.req.headers.cookie;
+      if (cookies && cookies.includes("admin_session=")) {
+        return {
+          email: process.env.ADMIN_EMAIL || "admin@telemedicina.com",
+          role: "admin",
+          name: "Administrador",
+        };
+      }
+      return null;
+    }),
+  }),
+
   // Patient authentication routes
   patientAuth: router({
     login: publicProcedure

@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { getLoginUrl } from "@/const";
+
 import { useIsMobile } from "@/hooks/useMobile";
 import {
   LayoutDashboard,
@@ -67,7 +67,7 @@ export default function AdminLayout({
     const saved = localStorage.getItem(SIDEBAR_WIDTH_KEY);
     return saved ? parseInt(saved, 10) : DEFAULT_WIDTH;
   });
-  const { loading, user } = useAuth();
+  const { loading, user } = useAdminAuth();
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_WIDTH_KEY, sidebarWidth.toString());
@@ -93,15 +93,14 @@ export default function AdminLayout({
               virtual.
             </p>
           </div>
-          <Button
-            onClick={() => {
-              window.location.href = getLoginUrl();
-            }}
-            size="lg"
-            className="w-full gradient-primary text-white border-0 shadow-lg"
-          >
-            Entrar
-          </Button>
+          <Link href="/admin/login">
+            <Button
+              size="lg"
+              className="w-full gradient-primary text-white border-0 shadow-lg"
+            >
+              Entrar
+            </Button>
+          </Link>
           <Link href="/">
             <Button variant="ghost" size="sm">
               <Home className="w-4 h-4 mr-2" />
@@ -164,7 +163,7 @@ function AdminLayoutContent({
   children,
   setSidebarWidth,
 }: AdminLayoutContentProps) {
-  const { user, logout } = useAuth();
+  const { user, logout } = useAdminAuth();
   const [location, setLocation] = useLocation();
   const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === "collapsed";

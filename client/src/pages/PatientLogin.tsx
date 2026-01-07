@@ -22,18 +22,33 @@ export default function PatientLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const loginMutation = trpc.patientAuth.login.useMutation({
+    onSuccess: (data) => {
+      toast.success("Login realizado com sucesso!");
+      // Store patient info in sessionStorage
+      sessionStorage.setItem("patient", JSON.stringify(data.patient));
+      // Redirect to patient dashboard
+      setLocation("/patient/dashboard");
+    },
+    onError: (error) => {
+      setError(error.message || "Erro ao fazer login. Verifique suas credenciais.");
+      toast.error("Credenciais inválidas");
+      setIsLoading(false);
+    },
+  });
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
-      // TODO: Implement patient login mutation
-      // For now, show placeholder
-      toast.error("Sistema de login em desenvolvimento");
-      setIsLoading(false);
+      await loginMutation.mutateAsync({
+        email,
+        password,
+      });
     } catch (err) {
-      setError("Erro ao fazer login. Verifique suas credenciais.");
+      // Error is already handled by onError
       setIsLoading(false);
     }
   };

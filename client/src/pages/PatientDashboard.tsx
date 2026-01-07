@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -68,9 +68,9 @@ interface MedicalDocument {
 
 export default function PatientDashboard() {
   const [, setLocation] = useLocation();
-  const [patient] = useState<PatientSession | null>(null); // TODO: Get from session
-  const [appointments] = useState<Appointment[]>([]); // TODO: Fetch from API
-  const [documents, setDocuments] = useState<MedicalDocument[]>([]); // TODO: Fetch from API
+  const [patient, setPatient] = useState<PatientSession | null>(null);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [documents, setDocuments] = useState<MedicalDocument[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -79,6 +79,22 @@ export default function PatientDashboard() {
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<number | null>(null);
   const [feedbackRating, setFeedbackRating] = useState(0);
   const [feedbackComment, setFeedbackComment] = useState("");
+
+  // Load patient data from sessionStorage on mount
+  useEffect(() => {
+    const storedPatient = sessionStorage.getItem("patient");
+    if (storedPatient) {
+      try {
+        const patientData = JSON.parse(storedPatient);
+        setPatient(patientData);
+      } catch (error) {
+        console.error("Error parsing patient data:", error);
+        setLocation("/patient/login");
+      }
+    } else {
+      setLocation("/patient/login");
+    }
+  }, [setLocation]);
 
   const uploadDocument = trpc.document.upload.useMutation({
     onSuccess: (response) => {
@@ -244,7 +260,8 @@ export default function PatientDashboard() {
             variant="ghost"
             size="sm"
             onClick={() => {
-              setLocation("/");
+              sessionStorage.removeItem("patient");
+              setLocation("/patient/login");
               toast.success("Desconectado com sucesso");
             }}
           >
