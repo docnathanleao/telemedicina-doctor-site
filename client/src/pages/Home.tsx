@@ -41,14 +41,14 @@ export default function Home() {
       {/* Navigation */}
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border/50">
         <div className="container flex items-center justify-between h-16 px-4">
-          <Link href="/" className="flex items-center gap-2 min-w-0">
+          <Link href="/" className="flex items-center gap-2 min-w-0 flex-shrink">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
               <Stethoscope className="w-5 h-5 text-white" />
             </div>
-            <span className="font-serif font-semibold text-foreground hidden sm:block">{DOCTOR_NAME}</span>
+            <span className="font-serif font-semibold text-foreground text-sm md:text-base whitespace-nowrap hidden sm:block">{DOCTOR_NAME}</span>
           </Link>
           
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
             <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Início
             </Link>
@@ -63,23 +63,22 @@ export default function Home() {
             </a>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Link href="/patient/login">
-              <Button size="sm" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
-                <span className="hidden sm:inline">Login Paciente</span>
-                <span className="sm:hidden">Paciente</span>
+              <Button size="sm" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 text-xs sm:text-sm px-2 sm:px-3">
+                <span className="hidden md:inline">Login Paciente</span>
+                <span className="md:hidden">Paciente</span>
               </Button>
             </Link>
             <Link href="/admin/login">
-              <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground">
-                <span className="hidden sm:inline">Admin</span>
-                <span className="sm:hidden">Admin</span>
+              <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm px-2 sm:px-3">
+                Admin
               </Button>
             </Link>
             <Link href="/agendar">
-              <Button size="sm" className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
-                <span className="hidden sm:inline">Agendar Consulta</span>
-                <span className="sm:hidden">Agendar</span>
+              <Button size="sm" className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all text-xs sm:text-sm px-2 sm:px-3">
+                <span className="hidden md:inline">Agendar Consulta</span>
+                <span className="md:hidden">Agendar</span>
               </Button>
             </Link>
           </div>

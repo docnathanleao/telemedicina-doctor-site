@@ -164,3 +164,9 @@
 
 ## Correção do Botão Admin no Header
 - [x] Corrigir botão "Admin" para redirecionar para /admin/login ao invés de /admin/dashboard
+
+
+## Ajuste de Layout do Header para Tablet
+- [x] Melhorar responsividade do header em tablets (768px-1024px)
+- [x] Ajustar espaçamento entre botões
+- [x] Garantir que nome do médico não quebre em duas linhas
