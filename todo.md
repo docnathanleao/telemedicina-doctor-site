@@ -160,3 +160,7 @@
 - [ ] Corrigir validação de senha do paciente
 - [ ] Testar fluxo completo de login admin
 - [ ] Testar fluxo completo de login paciente
+
+
+## Correção do Botão Admin no Header
+- [x] Corrigir botão "Admin" para redirecionar para /admin/login ao invés de /admin/dashboard

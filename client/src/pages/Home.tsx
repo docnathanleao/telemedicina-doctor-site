@@ -70,7 +70,7 @@ export default function Home() {
                 <span className="sm:hidden">Paciente</span>
               </Button>
             </Link>
-            <Link href="/admin/dashboard">
+            <Link href="/admin/login">
               <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground">
                 <span className="hidden sm:inline">Admin</span>
                 <span className="sm:hidden">Admin</span>
