@@ -178,3 +178,10 @@
 - [x] Bloquear horários passados no calendário (não permitir agendamento retroativo)
 - [x] Implementar validação para prevenir choque de horários (dois agendamentos no mesmo horário)
 - [x] Validar no backend se horário já está ocupado antes de criar agendamento
+
+
+## Seção Sobre o Médico
+- [x] Criar seção "Sobre o Médico" na homepage
+- [x] Adicionar foto profissional (placeholder inicialmente)
+- [x] Incluir especialidade, CRM, formação e abordagem médica
+- [x] Garantir responsividade mobile

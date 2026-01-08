@@ -144,6 +144,87 @@ export default function Home() {
         </div>
       </section>
 
+      {/* About Doctor Section */}
+      <section className="py-20 px-4">
+        <div className="container">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              {/* Doctor Photo */}
+              <div className="order-2 md:order-1">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl transform rotate-3"></div>
+                  <div className="relative bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl p-8 flex items-center justify-center aspect-square">
+                    <div className="w-full h-full rounded-xl bg-white/50 backdrop-blur-sm flex items-center justify-center">
+                      <Stethoscope className="w-32 h-32 text-primary/30" />
+                      <div className="absolute bottom-4 left-4 right-4 text-center">
+                        <p className="text-sm text-muted-foreground bg-white/80 backdrop-blur-sm rounded-lg py-2 px-4">
+                          Adicione sua foto profissional aqui
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Doctor Info */}
+              <div className="order-1 md:order-2 space-y-6">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+                    <Heart className="w-4 h-4" />
+                    Conheça seu médico
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+                    {DOCTOR_NAME}
+                  </h2>
+                  <p className="text-lg text-primary font-medium mb-2">
+                    Médico Generalista
+                  </p>
+                  <p className="text-muted-foreground mb-4">
+                    CRM-GO 39311
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground mb-1">Formação</h3>
+                      <p className="text-muted-foreground">
+                        Universidade Federal de Goiás (UFG)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Heart className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground mb-1">Abordagem Médica</h3>
+                      <p className="text-muted-foreground">
+                        Minha abordagem é focada em considerar as diversidades, possibilidades 
+                        financeiras e emocionais dos pacientes para um cuidado adequado e humanizado.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4">
+                  <Link href="/agendar">
+                    <Button className="gradient-primary text-white border-0 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all">
+                      Agendar Consulta
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section className="py-20 bg-secondary/30">
         <div className="container">
