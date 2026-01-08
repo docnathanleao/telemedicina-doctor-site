@@ -591,7 +591,7 @@ export default function Home() {
             </div>
             
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} {DOCTOR_NAME}. Todos os direitos reservados.
+              © {new Date().getFullYear()}. Todos os direitos reservados.
             </p>
           </div>
         </div>
