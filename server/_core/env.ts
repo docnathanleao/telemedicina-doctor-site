@@ -5,4 +5,5 @@ const envSchema = z.object({
   JWT_SECRET: z.string(),
 });
 
-export const env = envSchema.parse(process.env);
+// The notification module expects this to be uppercase.
+export const ENV = envSchema.parse(process.env);

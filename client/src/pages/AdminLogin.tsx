@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,55 +6,100 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Link, useLocation } from "wouter";
-import { Stethoscope, LogIn, AlertCircle, Eye, EyeOff, Home } from "lucide-react";
-import { trpc } from "@/lib/trpc";
+import { Stethoscope, LogIn, LogOut, LayoutDashboard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { auth } from "../../services/firebase"; // Correct path to firebase.ts
+import { useAuth } from "../../hooks/useAuth"; // Correct path to useAuth.tsx
+
+// A simple SVG for the Google icon
+const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    role="img"
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+    {...props}
+  >
+    <title>Google</title>
+    <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.9-5.62 1.9-4.76 0-8.64-3.89-8.64-8.64s3.88-8.64 8.64-8.64c2.73 0 4.38 1.02 5.36 1.95L19.98 5.6C18.03 3.8 15.66 2.4 12.48 2.4c-6.63 0-12 5.37-12 12s5.37 12 12 12c6.94 0 11.7-4.93 11.7-11.7 0-.79-.07-1.54-.18-2.28H12.48z" />
+  </svg>
+);
 
 export default function AdminLogin() {
+  const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  const loginMutation = trpc.adminAuth.login.useMutation({
-    onSuccess: (data) => {
-      toast.success("Login realizado com sucesso!");
-      // Store admin session
-      sessionStorage.setItem("adminSession", JSON.stringify(data));
-      // Redirect to admin dashboard
-      setLocation("/admin");
-    },
-    onError: (error) => {
-      setError(error.message || "Erro ao fazer login. Verifique suas credenciais.");
-      toast.error("Credenciais inválidas");
-      setIsLoading(false);
-    },
-  });
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
+  const handleGoogleLogin = async () => {
+    const provider = new GoogleAuthProvider();
     try {
-      await loginMutation.mutateAsync({
-        email,
-        password,
-      });
-    } catch (err) {
-      // Error is already handled by onError
-      setIsLoading(false);
+      await signInWithPopup(auth, provider);
+      toast.success("Login bem-sucedido!");
+      setLocation("/admin");
+    } catch (error) {
+      console.error("Erro no login com Google:", error);
+      toast.error("Falha ao fazer login com Google.");
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast.success("Logout realizado com sucesso!");
+      setLocation("/");
+    } catch (error) {
+      console.error("Erro no logout:", error);
+      toast.error("Falha ao fazer logout.");
+    }
+  };
+
+  // Loading state while Firebase auth is initializing
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // User is logged in
+  if (user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+        <Card className="w-full max-w-md text-center shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-2xl font-serif">Você já está conectado</CardTitle>
+            <CardDescription>Bem-vindo de volta!</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">Logado como: <span className="font-medium text-foreground">{user.email}</span></p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button className="w-full" asChild>
+                <Link href="/admin">
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  Ir para o Painel
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full" onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Fazer Logout
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+         <Button variant="link" className="mt-4" asChild>
+            <Link href="/">
+              <Home className="mr-2 h-4 w-4" />
+              Voltar para a Página Inicial
+            </Link>
+          </Button>
+      </div>
+    );
+  }
+
+  // User is not logged in
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex flex-col">
-      {/* Navigation */}
       <nav className="border-b border-border/50 bg-white/50 backdrop-blur-sm">
         <div className="container flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
@@ -66,19 +110,16 @@ export default function AdminLogin() {
               Dr. Nathan L. G. Leão
             </span>
           </Link>
-
           <Link href="/">
             <Button variant="ghost" size="sm">
-              <Home className="w-4 h-4 mr-2" />
               Voltar ao Início
             </Button>
           </Link>
         </div>
       </nav>
 
-      {/* Main Content */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-sm">
           <Card className="border-0 elegant-shadow">
             <CardHeader className="space-y-2 text-center">
               <div className="flex justify-center mb-4">
@@ -90,77 +131,18 @@ export default function AdminLogin() {
                 Painel Administrativo
               </CardTitle>
               <CardDescription>
-                Faça login para acessar o painel de gerenciamento
+                Acesso exclusivo para administradores
               </CardDescription>
             </CardHeader>
 
-            <CardContent>
-              <form onSubmit={handleLogin} className="space-y-4">
-                {error && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2">
-                    <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-red-700">{error}</p>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="admin@example.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                    disabled={isLoading}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Senha</Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      required
-                      disabled={isLoading}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      disabled={isLoading}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full gradient-primary text-white border-0"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Conectando..." : "Fazer Login"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Info Card */}
-          <Card className="mt-6 border-0 elegant-shadow bg-primary/5">
-            <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">🔒 Área Restrita:</span>{" "}
-                Acesso exclusivo para administradores do sistema.
-              </p>
+            <CardContent className="flex flex-col items-center justify-center">
+              <Button 
+                className="w-full mt-4 bg-white text-black border border-gray-300 hover:bg-gray-100" 
+                onClick={handleGoogleLogin}
+              >
+                <GoogleIcon className="w-5 h-5 mr-3 fill-current" />
+                Entrar com Google
+              </Button>
             </CardContent>
           </Card>
         </div>

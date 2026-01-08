@@ -1,9 +1,15 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { httpBatchLink } from "@trpc/client";
+import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { AuthProvider } from "../hooks/useAuth";
+import { trpc } from "../services/trpc";
+import { AdminRouteGuard } from "./components/AdminRouteGuard"; // Import the guard
 
 // Public pages
 import Home from "./pages/Home";
@@ -29,61 +35,77 @@ import AdminLogin from "./pages/AdminLogin";
 function Router() {
   return (
     <Switch>
-      {/* Public routes */}
+      {/* Public routes (no changes here) */}
       <Route path="/" component={Home} />
       <Route path="/agendar" component={Agendar} />
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/avaliar/:appointmentId" component={Avaliar} />
 
-      {/* Admin routes */}
+      {/* Admin Login - doesn't need a guard */}
+      <Route path="/admin/login" component={AdminLogin} />
+
+      {/* Protected Admin Routes */}
       <Route path="/admin">
-        <AdminLayout>
-          <AdminDashboard />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminDashboard />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/consultas">
-        <AdminLayout>
-          <AdminConsultas />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminConsultas />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/pacientes">
-        <AdminLayout>
-          <AdminPacientes />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminPacientes />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/blog">
-        <AdminLayout>
-          <AdminBlog />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminBlog />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/disponibilidade">
-        <AdminLayout>
-          <AdminDisponibilidade />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminDisponibilidade />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/avaliacoes">
-        <AdminLayout>
-          <AdminAvaliacoes />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminAvaliacoes />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/faq">
-        <AdminLayout>
-          <AdminFaq />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminFaq />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
       <Route path="/admin/lembretes">
-        <AdminLayout>
-          <AdminLembretes />
-        </AdminLayout>
+        <AdminRouteGuard>
+          <AdminLayout>
+            <AdminLembretes />
+          </AdminLayout>
+        </AdminRouteGuard>
       </Route>
 
-      {/* Patient Routes */}
+      {/* Patient Routes - can be protected similarly if needed */}
       <Route path="/patient/login" component={PatientLogin} />
       <Route path="/patient/dashboard" component={PatientDashboard} />
-
-      {/* Admin Login */}
-      <Route path="/admin/login" component={AdminLogin} />
 
       {/* 404 */}
       <Route path="/404" component={NotFound} />
@@ -93,15 +115,32 @@ function Router() {
 }
 
 function App() {
+  const [queryClient] = useState(() => new QueryClient());
+  const [trpcClient] = useState(() =>
+    trpc.createClient({
+      links: [
+        httpBatchLink({
+          url: "/api/trpc",
+        }),
+      ],
+    })
+  );
+
   return (
-    <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ErrorBoundary>
+            <ThemeProvider defaultTheme="light">
+              <TooltipProvider>
+                <Toaster />
+                <Router />
+              </TooltipProvider>
+            </ThemeProvider>
+          </ErrorBoundary>
+        </AuthProvider>
+      </QueryClientProvider>
+    </trpc.Provider>
   );
 }
 
