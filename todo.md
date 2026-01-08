@@ -170,3 +170,11 @@
 - [x] Melhorar responsividade do header em tablets (768px-1024px)
 - [x] Ajustar espaçamento entre botões
 - [x] Garantir que nome do médico não quebre em duas linhas
+
+
+## Correções Críticas de Agendamento e Login
+- [x] Investigar e corrigir problema de login do paciente (credenciais não funcionando) - corrigido uso incorreto de mutation
+- [x] Investigar e corrigir problema de agendamento não sendo salvo - corrigido fluxo de email
+- [x] Bloquear horários passados no calendário (não permitir agendamento retroativo)
+- [x] Implementar validação para prevenir choque de horários (dois agendamentos no mesmo horário)
+- [x] Validar no backend se horário já está ocupado antes de criar agendamento

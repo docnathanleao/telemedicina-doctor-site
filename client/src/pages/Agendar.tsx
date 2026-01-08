@@ -84,6 +84,7 @@ export default function Agendar() {
   const createPatient = trpc.patient.create.useMutation();
   const createAppointment = trpc.appointment.create.useMutation();
   const createTcle = trpc.tcle.create.useMutation();
+  const sendConfirmationEmail = trpc.email.sendConfirmation.useMutation();
 
   // Check if a date has available slots
   const hasAvailableSlots = (date: Date) => {
@@ -105,6 +106,8 @@ export default function Agendar() {
     if (dayAvailability.length === 0) return [];
     
     const slots: string[] = [];
+    const now = new Date();
+    const isToday = format(selectedDate, 'yyyy-MM-dd') === format(now, 'yyyy-MM-dd');
     
     dayAvailability.forEach(av => {
       const [startHour, startMin] = av.startTime.split(':').map(Number);
@@ -117,6 +120,12 @@ export default function Agendar() {
       
       while (current < end) {
         const timeStr = format(current, 'HH:mm');
+        
+        // Check if slot is in the past (only for today)
+        if (isToday && current <= now) {
+          current.setMinutes(current.getMinutes() + 30);
+          continue;
+        }
         
         // Check if slot is already booked
         const isBooked = dateAppointments?.some(apt => apt.appointmentTime === timeStr);
@@ -226,8 +235,7 @@ export default function Agendar() {
       
       // Send confirmation email
       try {
-        const emailMutation = trpc.email.sendConfirmation.useMutation();
-        await emailMutation.mutateAsync({
+        await sendConfirmationEmail.mutateAsync({
           patientEmail: formData.email,
           patientName: formData.name,
           password: newPassword,

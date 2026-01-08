@@ -104,6 +104,30 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
+        // Validate appointment date is not in the past
+        const appointmentDateTime = new Date(`${input.appointmentDate}T${input.appointmentTime}`);
+        const now = new Date();
+        
+        if (appointmentDateTime <= now) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Não é possível agendar consultas em horários passados",
+          });
+        }
+
+        // Check if there's already an appointment at this time
+        const existingAppointments = await db.getAppointmentsByDate(input.appointmentDate);
+        const hasConflict = existingAppointments.some(
+          apt => apt.appointmentTime === input.appointmentTime && apt.status !== "cancelled"
+        );
+        
+        if (hasConflict) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Este horário já está ocupado. Por favor, escolha outro horário.",
+          });
+        }
+
         // Generate unique meeting link
         const meetingId = nanoid(10);
         const meetingLink = `https://meet.jit.si/telemedicina-${meetingId}`;
