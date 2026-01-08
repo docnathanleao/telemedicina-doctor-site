@@ -8,7 +8,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "../hooks/useAuth";
-import { trpc } from "../services/trpc";
+import { trpc } from "./lib/trpc";
+import superjson from "superjson";
 import { AdminRouteGuard } from "./components/AdminRouteGuard"; // Import the guard
 
 // Public pages
@@ -121,6 +122,7 @@ function App() {
       links: [
         httpBatchLink({
           url: "/api/trpc",
+          transformer: superjson,
         }),
       ],
     })

@@ -1,4 +1,4 @@
-import { trpc } from "../services/trpc";
+import { trpc } from "../src/lib/trpc";
 import { auth } from "../services/firebase";
 import type { User } from "firebase/auth";
 import { onIdTokenChanged } from "firebase/auth";

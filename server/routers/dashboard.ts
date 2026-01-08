@@ -1,8 +1,6 @@
 import { adminProcedure, router } from "../_core/trpc";
-import { PrismaClient } from '@prisma/client';
+import { getAllPatients, getAllAppointments } from "../db";
 import { startOfDay, endOfDay } from 'date-fns';
-
-const prisma = new PrismaClient();
 
 /**
  * This router is for the admin dashboard.
@@ -14,24 +12,19 @@ export const dashboardRouter = router({
     const startOfToday = startOfDay(today);
     const endOfToday = endOfDay(today);
 
-    const totalPatients = await prisma.patient.count();
+    const patients = await getAllPatients();
+    const totalPatients = patients.length;
 
-    const todayAppointments = await prisma.appointment.count({
-      where: {
-        appointmentDate: {
-          gte: startOfToday,
-          lte: endOfToday,
-        },
-      },
-    });
+    const allAppointments = await getAllAppointments();
+    
+    const todayAppointments = allAppointments.filter(appt => {
+      const apptDate = new Date(appt.appointmentDate);
+      return apptDate >= startOfToday && apptDate <= endOfToday;
+    }).length;
 
-    const pendingAppointments = await prisma.appointment.count({
-      where: {
-        status: 'pending',
-      },
-    });
+    const pendingAppointments = allAppointments.filter(appt => appt.status === 'pending').length;
 
-    const totalAppointments = await prisma.appointment.count();
+    const totalAppointments = allAppointments.length;
 
     return {
       totalPatients,
